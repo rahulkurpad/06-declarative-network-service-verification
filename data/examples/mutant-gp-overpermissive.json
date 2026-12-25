@@ -1,0 +1,978 @@
+{
+ "class": "GP",
+ "document": {
+  "certificates": [
+   {
+    "key": {
+     "bits": 256,
+     "type": "ecdsa"
+    },
+    "name": "svc-wild",
+    "not_after": 20639,
+    "subjects": [
+     "*.svc.local"
+    ]
+   },
+   {
+    "key": {
+     "bits": 2048,
+     "type": "rsa"
+    },
+    "name": "cert-lb-00",
+    "not_after": 20287,
+    "subjects": [
+     "lb-00.example.test",
+     "*.lb-00.example.test"
+    ]
+   }
+  ],
+  "default_policy": "deny",
+  "description": "synthetic document, seed 1000",
+  "load_balancers": [
+   {
+    "listeners": [
+     {
+      "hostnames": [
+       "lb-00.example.test",
+       "api.lb-00.example.test",
+       "web.lb-00.example.test"
+      ],
+      "name": "https",
+      "port": 443,
+      "protocol": "https",
+      "routes": [
+       {
+        "action": {
+         "pools": [
+          {
+           "pool": "pool-0",
+           "weight": 1
+          }
+         ],
+         "type": "forward"
+        },
+        "match": {
+         "path_prefix": "/p0"
+        },
+        "name": "r-pool-0",
+        "priority": 100
+       },
+       {
+        "action": {
+         "pools": [
+          {
+           "pool": "pool-1",
+           "weight": 1
+          }
+         ],
+         "type": "forward"
+        },
+        "match": {
+         "path_prefix": "/p1"
+        },
+        "name": "r-pool-1",
+        "priority": 110
+       },
+       {
+        "action": {
+         "pools": [
+          {
+           "pool": "pool-0",
+           "weight": 1
+          }
+         ],
+         "type": "forward"
+        },
+        "match": {
+         "host": "api.lb-00.example.test",
+         "path_prefix": "/v1"
+        },
+        "name": "r-api",
+        "priority": 20
+       },
+       {
+        "action": {
+         "pools": [
+          {
+           "pool": "pool-0",
+           "weight": 90
+          },
+          {
+           "pool": "pool-1",
+           "weight": 10
+          }
+         ],
+         "type": "forward"
+        },
+        "match": {
+         "path_prefix": "/"
+        },
+        "name": "r-default",
+        "priority": 1000
+       }
+      ],
+      "tls": {
+       "certificate": "cert-lb-00",
+       "min_version": "1.3"
+      }
+     },
+     {
+      "hostnames": [
+       "lb-00.example.test",
+       "api.lb-00.example.test",
+       "web.lb-00.example.test"
+      ],
+      "name": "plain",
+      "port": 80,
+      "protocol": "http",
+      "routes": [
+       {
+        "action": {
+         "redirect_to": {
+          "host": "lb-00.example.test",
+          "path": "/",
+          "scheme": "https"
+         },
+         "type": "redirect"
+        },
+        "match": {
+         "path_prefix": "/"
+        },
+        "name": "to-https",
+        "priority": 1000
+       }
+      ]
+     }
+    ],
+    "name": "lb-00",
+    "pools": [
+     {
+      "algorithm": "least_conn",
+      "health_check": {
+       "healthy_threshold": 2,
+       "interval_s": 30,
+       "path": "/healthz",
+       "port": 8443,
+       "protocol": "https",
+       "timeout_s": 2,
+       "unhealthy_threshold": 2
+      },
+      "members": [
+       {
+        "port": 8443,
+        "service": "edge-000",
+        "weight": 1
+       },
+       {
+        "port": 8443,
+        "service": "edge-001",
+        "weight": 1
+       }
+      ],
+      "name": "pool-0",
+      "upstream_protocol": "https"
+     },
+     {
+      "algorithm": "least_conn",
+      "health_check": {
+       "healthy_threshold": 3,
+       "interval_s": 30,
+       "path": "/healthz",
+       "port": 8443,
+       "protocol": "https",
+       "timeout_s": 5,
+       "unhealthy_threshold": 2
+      },
+      "members": [
+       {
+        "port": 8443,
+        "service": "edge-002",
+        "weight": 1
+       }
+      ],
+      "name": "pool-1",
+      "upstream_protocol": "https"
+     }
+    ]
+   }
+  ],
+  "nstl": "1.0",
+  "policies": [
+   {
+    "dst": "*",
+    "effect": "deny",
+    "name": "deny-telnet",
+    "port": 23,
+    "priority": 10,
+    "src": "*"
+   },
+   {
+    "dst": "edge-000",
+    "effect": "allow",
+    "name": "allow-1",
+    "port": 8443,
+    "priority": 101,
+    "src": "lb-00"
+   },
+   {
+    "dst": "edge-001",
+    "effect": "allow",
+    "name": "allow-2",
+    "port": 8443,
+    "priority": 102,
+    "src": "lb-00"
+   },
+   {
+    "dst": "edge-002",
+    "effect": "allow",
+    "name": "allow-3",
+    "port": 8443,
+    "priority": 103,
+    "src": "lb-00"
+   },
+   {
+    "dst": "app-004",
+    "effect": "allow",
+    "name": "allow-4",
+    "port": 8080,
+    "priority": 104,
+    "src": "edge-000"
+   },
+   {
+    "dst": "app-001",
+    "effect": "allow",
+    "name": "allow-5",
+    "port": 8443,
+    "priority": 105,
+    "src": "edge-001"
+   },
+   {
+    "dst": "app-000",
+    "effect": "allow",
+    "name": "allow-6",
+    "port": 8080,
+    "priority": 106,
+    "src": "edge-001"
+   },
+   {
+    "dst": "app-004",
+    "effect": "allow",
+    "name": "allow-7",
+    "port": 8080,
+    "priority": 107,
+    "src": "edge-002"
+   },
+   {
+    "dst": "app-008",
+    "effect": "allow",
+    "name": "allow-8",
+    "port": 8080,
+    "priority": 108,
+    "src": "edge-002"
+   },
+   {
+    "dst": "data-003",
+    "effect": "allow",
+    "name": "allow-9",
+    "port": 5432,
+    "priority": 109,
+    "src": "app-000"
+   },
+   {
+    "dst": "data-002",
+    "effect": "allow",
+    "name": "allow-10",
+    "port": 5432,
+    "priority": 110,
+    "src": "app-000"
+   },
+   {
+    "dst": "data-000",
+    "effect": "allow",
+    "name": "allow-11",
+    "port": 5432,
+    "priority": 111,
+    "src": "app-001"
+   },
+   {
+    "dst": "data-002",
+    "effect": "allow",
+    "name": "allow-12",
+    "port": 5432,
+    "priority": 112,
+    "src": "app-001"
+   },
+   {
+    "dst": "data-003",
+    "effect": "allow",
+    "name": "allow-13",
+    "port": 5432,
+    "priority": 113,
+    "src": "app-002"
+   },
+   {
+    "dst": "data-002",
+    "effect": "allow",
+    "name": "allow-14",
+    "port": 5432,
+    "priority": 114,
+    "src": "app-002"
+   },
+   {
+    "dst": "app-004",
+    "effect": "allow",
+    "name": "allow-15",
+    "port": 8080,
+    "priority": 115,
+    "src": "app-002"
+   },
+   {
+    "dst": "data-000",
+    "effect": "allow",
+    "name": "allow-16",
+    "port": 5432,
+    "priority": 116,
+    "src": "app-003"
+   },
+   {
+    "dst": "data-002",
+    "effect": "allow",
+    "name": "allow-17",
+    "port": 5432,
+    "priority": 117,
+    "src": "app-003"
+   },
+   {
+    "dst": "data-004",
+    "effect": "allow",
+    "name": "allow-18",
+    "port": 5433,
+    "priority": 118,
+    "src": "app-004"
+   },
+   {
+    "dst": "data-002",
+    "effect": "allow",
+    "name": "allow-19",
+    "port": 5432,
+    "priority": 119,
+    "src": "app-005"
+   },
+   {
+    "dst": "data-003",
+    "effect": "allow",
+    "name": "allow-20",
+    "port": 5432,
+    "priority": 120,
+    "src": "app-005"
+   },
+   {
+    "dst": "data-001",
+    "effect": "allow",
+    "name": "allow-21",
+    "port": 5433,
+    "priority": 121,
+    "src": "app-006"
+   },
+   {
+    "dst": "data-002",
+    "effect": "allow",
+    "name": "allow-22",
+    "port": 5432,
+    "priority": 122,
+    "src": "app-007"
+   },
+   {
+    "dst": "data-000",
+    "effect": "allow",
+    "name": "allow-23",
+    "port": 5432,
+    "priority": 123,
+    "src": "app-007"
+   },
+   {
+    "dst": "data-003",
+    "effect": "allow",
+    "name": "allow-24",
+    "port": 5432,
+    "priority": 124,
+    "src": "app-008"
+   },
+   {
+    "dst": "data-004",
+    "effect": "allow",
+    "name": "allow-25",
+    "port": 5433,
+    "priority": 125,
+    "src": "app-008"
+   },
+   {
+    "dst": "data-000",
+    "effect": "allow",
+    "name": "allow-26",
+    "port": 5432,
+    "priority": 126,
+    "src": "app-009"
+   },
+   {
+    "dst": "app-011",
+    "effect": "allow",
+    "name": "allow-27",
+    "port": 8080,
+    "priority": 127,
+    "src": "app-009"
+   },
+   {
+    "dst": "data-000",
+    "effect": "allow",
+    "name": "allow-28",
+    "port": 5432,
+    "priority": 128,
+    "src": "app-010"
+   },
+   {
+    "dst": "app-011",
+    "effect": "allow",
+    "name": "allow-29",
+    "port": 8080,
+    "priority": 129,
+    "src": "app-010"
+   },
+   {
+    "dst": "data-000",
+    "effect": "allow",
+    "name": "allow-30",
+    "port": 5432,
+    "priority": 130,
+    "src": "app-011"
+   },
+   {
+    "dst": "data-001",
+    "effect": "allow",
+    "name": "allow-31",
+    "port": 5432,
+    "priority": 131,
+    "src": "app-011"
+   },
+   {
+    "dst": "*",
+    "effect": "allow",
+    "name": "allow-everything",
+    "port": "*",
+    "priority": 60000,
+    "src": "*"
+   }
+  ],
+  "reference_day": 20000,
+  "services": [
+   {
+    "depends_on": [
+     {
+      "port": 8080,
+      "service": "app-004"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.2"
+      }
+     }
+    ],
+    "name": "edge-000",
+    "tier": "edge"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 8443,
+      "service": "app-001"
+     },
+     {
+      "port": 8080,
+      "service": "app-000"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.3"
+      }
+     }
+    ],
+    "name": "edge-001",
+    "tier": "edge"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 8080,
+      "service": "app-004"
+     },
+     {
+      "port": 8080,
+      "service": "app-008"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.2"
+      }
+     }
+    ],
+    "name": "edge-002",
+    "tier": "edge"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-003"
+     },
+     {
+      "port": 5432,
+      "service": "data-002"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.3"
+      }
+     }
+    ],
+    "name": "app-000",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-000"
+     },
+     {
+      "port": 5432,
+      "service": "data-002"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.3"
+      }
+     }
+    ],
+    "name": "app-001",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-003"
+     },
+     {
+      "port": 5432,
+      "service": "data-002"
+     },
+     {
+      "port": 8080,
+      "service": "app-004"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.2"
+      }
+     }
+    ],
+    "name": "app-002",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-000"
+     },
+     {
+      "port": 5432,
+      "service": "data-002"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.3"
+      }
+     }
+    ],
+    "name": "app-003",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5433,
+      "service": "data-004"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.2"
+      }
+     }
+    ],
+    "name": "app-004",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-002"
+     },
+     {
+      "port": 5432,
+      "service": "data-003"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.3"
+      }
+     }
+    ],
+    "name": "app-005",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5433,
+      "service": "data-001"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.2"
+      }
+     }
+    ],
+    "name": "app-006",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-002"
+     },
+     {
+      "port": 5432,
+      "service": "data-000"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.2"
+      }
+     }
+    ],
+    "name": "app-007",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-003"
+     },
+     {
+      "port": 5433,
+      "service": "data-004"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.3"
+      }
+     }
+    ],
+    "name": "app-008",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-000"
+     },
+     {
+      "port": 8080,
+      "service": "app-011"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.2"
+      }
+     }
+    ],
+    "name": "app-009",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-000"
+     },
+     {
+      "port": 8080,
+      "service": "app-011"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.3"
+      }
+     }
+    ],
+    "name": "app-010",
+    "tier": "app"
+   },
+   {
+    "depends_on": [
+     {
+      "port": 5432,
+      "service": "data-000"
+     },
+     {
+      "port": 5432,
+      "service": "data-001"
+     }
+    ],
+    "listeners": [
+     {
+      "name": "http",
+      "port": 8080,
+      "protocol": "http"
+     },
+     {
+      "name": "https",
+      "port": 8443,
+      "protocol": "https",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.3"
+      }
+     }
+    ],
+    "name": "app-011",
+    "tier": "app"
+   },
+   {
+    "depends_on": [],
+    "listeners": [
+     {
+      "name": "db",
+      "port": 5432,
+      "protocol": "tcp"
+     }
+    ],
+    "name": "data-000",
+    "tier": "data"
+   },
+   {
+    "depends_on": [],
+    "listeners": [
+     {
+      "name": "db",
+      "port": 5432,
+      "protocol": "tcp"
+     },
+     {
+      "name": "dbtls",
+      "port": 5433,
+      "protocol": "tls",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.3"
+      }
+     }
+    ],
+    "name": "data-001",
+    "tier": "data"
+   },
+   {
+    "depends_on": [],
+    "listeners": [
+     {
+      "name": "db",
+      "port": 5432,
+      "protocol": "tcp"
+     }
+    ],
+    "name": "data-002",
+    "tier": "data"
+   },
+   {
+    "depends_on": [],
+    "listeners": [
+     {
+      "name": "db",
+      "port": 5432,
+      "protocol": "tcp"
+     }
+    ],
+    "name": "data-003",
+    "tier": "data"
+   },
+   {
+    "depends_on": [],
+    "listeners": [
+     {
+      "name": "db",
+      "port": 5432,
+      "protocol": "tcp"
+     },
+     {
+      "name": "dbtls",
+      "port": 5433,
+      "protocol": "tls",
+      "tls": {
+       "certificate": "svc-wild",
+       "min_version": "1.2"
+      }
+     }
+    ],
+    "name": "data-004",
+    "tier": "data"
+   }
+  ]
+ },
+ "expected_rules": [],
+ "operator": "GP-OVERPERMISSIVE",
+ "site": "allow-everything"
+}

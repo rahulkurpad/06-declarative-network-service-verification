@@ -1,0 +1,121 @@
+params:
+  replicas: 3
+  tls_min: '1.2'
+  check_interval: 10
+nstl: '1.0'
+reference_day: 20000
+certificates:
+- name: svc-wild
+  subjects:
+  - '*.svc.local'
+  not_after: 20400
+  key:
+    type: ecdsa
+    bits: 256
+- name: cert-front
+  subjects:
+  - front.example.test
+  - '*.front.example.test'
+  not_after: 20400
+  key:
+    type: rsa
+    bits: 2048
+services:
+- $repeat: &id001
+    count: ${replicas}
+    var: i
+    start: 1
+  $body:
+    name: web-${i}
+    tier: edge
+    depends_on:
+    - service: store
+      port: 5432
+    listeners:
+    - name: https
+      port: 8443
+      protocol: https
+      tls:
+        min_version: ${tls_min}
+        certificate: svc-wild
+- name: store
+  tier: data
+  depends_on: []
+  listeners:
+  - name: db
+    port: 5432
+    protocol: tcp
+load_balancers:
+- name: lb-front
+  pools:
+  - name: web
+    algorithm: round_robin
+    upstream_protocol: https
+    members:
+    - $repeat: *id001
+      $body:
+        service: web-${i}
+        port: 8443
+        weight: 1
+    health_check:
+      protocol: https
+      port: 8443
+      path: /healthz
+      interval_s: ${check_interval}
+      timeout_s: 2
+      healthy_threshold: 2
+      unhealthy_threshold: 3
+  listeners:
+  - name: https
+    port: 443
+    protocol: https
+    hostnames:
+    - front.example.test
+    - www.front.example.test
+    tls:
+      min_version: ${tls_min}
+      certificate: cert-front
+    routes:
+    - name: default
+      priority: 1000
+      match:
+        path_prefix: /
+      action:
+        type: forward
+        pools:
+        - pool: web
+          weight: 1
+  - name: plain
+    port: 80
+    protocol: http
+    hostnames:
+    - front.example.test
+    routes:
+    - name: to-https
+      priority: 1000
+      match:
+        path_prefix: /
+      action:
+        type: redirect
+        redirect_to:
+          scheme: https
+          host: front.example.test
+          path: /
+policies:
+- $repeat: *id001
+  $body:
+    name: lb-to-web-${i}
+    priority: ${i}
+    effect: allow
+    src: lb-front
+    dst: web-${i}
+    port: 8443
+- $repeat: *id001
+  $body:
+    name: web-${i}-to-store
+    priority: ${i}
+    effect: allow
+    src: web-${i}
+    dst: store
+    port: 5432
+default_policy: deny

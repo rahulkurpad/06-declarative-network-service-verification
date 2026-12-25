@@ -1,0 +1,16 @@
+{
+ "frozen_utc": "2026-12-24T20:14:52Z",
+ "sha256": {
+  "data/independent/cases.csv": "d494458ee0efdd0a5b7206607d8850754ac9020d967da427abfa047313b91d18",
+  "data/independent/conformance_labels.csv": "f31140abd191d4c4023d1061c36ef26a03bde1cce8b6aa4c519aa9061a1405e4",
+  "data/independent/labels.csv": "44d502755dfe083d712711a6abc434780b43a2b8c50d59b448280d9762f15731",
+  "data/independent/reason_rule_map.csv": "7cee4c8acdaaf5a7138781bc0c9b3a08ec73c3d2c6621ffcbfa6db9e3f8c5e6d",
+  "data/independent/rule_mask.csv": "8e50309d1b5f8ba9b322e9755e80e66409ac8534bafa75d103d789605dba34ae",
+  "data/independent/upstream/gateway-api-v1.2.1/UPSTREAM_SHA256SUMS": "09b5e602182cdf9d899c1ea7920ead4f1bcc42b8bcb299d011f73275bd4e51b3",
+  "src/gwbench/corpus.py": "2c9b4828b777a1f3fc01e124966810c7f46dd8ed97395f90a9c3dcd605e07b21",
+  "src/gwbench/fixtures.py": "863c3f9ecea0ad27fe9216c8777fc96c83451acd23e9b5e9a2a38757b4ddea27",
+  "src/gwbench/gwapi.py": "aca678b8a848a6e7bf9a23d9a409a5a885d12d5a7a5d179d0881b2bdb9b788fb",
+  "src/gwbench/mutate.py": "657362cc76ce4fe5044674163ede2ca3c6bca2386db663424fce7424e4e865b4",
+  "src/gwbench/translate.py": "b597c03360b82329729d13eeb3364098a55576522ca35a3bb317972210fb2e48"
+ }
+}

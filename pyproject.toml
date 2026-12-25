@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nstl"
+version = "1.0.0"
+description = "Declarative network-service template language, static verifier and mutation benchmark"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Rahul Kurpad" }]
+dependencies = ["jsonschema>=4.18", "pyyaml>=6"]
+
+[project.optional-dependencies]
+experiments = ["numpy", "scipy", "matplotlib", "networkx", "cryptography"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

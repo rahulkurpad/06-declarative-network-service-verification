@@ -1,0 +1,50 @@
+{
+  "S1_match_algebra": {
+    "covers_true": 1674,
+    "disagreements": 0,
+    "examples": [],
+    "intersects_true": 7351,
+    "pairs": 20000
+  },
+  "S2_policy_decision": {
+    "cases": 20000,
+    "disagreements": 0
+  },
+  "S3_openssl_hostname": {
+    "cases": 50,
+    "disagreements": 0,
+    "examples": [],
+    "failure_reasons": {
+      "Hostname mismatch, certificate is not valid for 'A.EXAMPLE.TEST'.": 3,
+      "Hostname mismatch, certificate is not valid for 'a.b.svc.local'.": 5,
+      "Hostname mismatch, certificate is not valid for 'a.example.test'.": 3,
+      "Hostname mismatch, certificate is not valid for 'api.svc.local'.": 4,
+      "Hostname mismatch, certificate is not valid for 'b.example.test'.": 4,
+      "Hostname mismatch, certificate is not valid for 'example.test'.": 5,
+      "Hostname mismatch, certificate is not valid for 'svc.local'.": 5,
+      "Hostname mismatch, certificate is not valid for 'web.svc.local'.": 3,
+      "Hostname mismatch, certificate is not valid for 'x.a.example.test'.": 4,
+      "Hostname mismatch, certificate is not valid for 'y.x.a.example.test'.": 5
+    },
+    "openssl_version": "OpenSSL 3.6.3 9 Jun 2026"
+  },
+  "S4_corpus": {
+    "DP001_vs_networkx": {
+      "disagree": 0,
+      "docs": 3411
+    },
+    "RT001_vs_bruteforce": {
+      "equal": 17126,
+      "listeners": 17126,
+      "oracle_extra": 0,
+      "oracle_extra_ops": {},
+      "verifier_extra": 0
+    },
+    "documents": 3411,
+    "policy_vs_linear_scan": {
+      "docs": 3411,
+      "dp004_disagree": 0,
+      "pl004_disagree": 0
+    }
+  }
+}

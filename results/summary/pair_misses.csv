@@ -1,0 +1,5 @@
+mutant_id,op_a,op_b,site_a,site_b,cause,explanation
+base-000:PAIR:3,PL-REMOVE-LB-ALLOW,LB-DANGLING-MEMBER,allow-1,lb-00/pool-0,first_fault_moot,"PL004 is raised per pool member, and the second operator renamed the member edge-000:8443 to an undefined service, so no member is left to check"
+base-002:PAIR:5,TL-UPSTREAM-MISMATCH,HC-PROTO-MISMATCH,lb-01/pool-1,lb-01/pool-1,second_fault_absent,"the second operator flips the check protocol against the upstream protocol it finds, which the first operator had already flipped, so the check matches the members"
+base-008:PAIR:0,PL-REMOVE-LB-ALLOW,LB-DANGLING-MEMBER,allow-5,lb-01/pool-1,first_fault_moot,"PL004 is raised per pool member, and the second operator renamed the member edge-004:8443 to an undefined service, so no member is left to check"
+base-047:PAIR:4,HC-BAD-PORT,LB-EMPTY-POOL,lb-00/pool-0,lb-00/pool-0,masked_by_empty_pool,"HC002 compares the health check with the pool's members, and the pool has none"

@@ -1,0 +1,42 @@
+key,title,year,method,status,source_title,detail,checked
+rfc8446,The Transport Layer Security (TLS) Protocol Version 1.3,2018,crossref,verified,The Transport Layer Security (TLS) Protocol Version 1.3,title=True year=True author=True pages=True,2026-12-24
+rfc8996,Deprecating TLS 1.0 and TLS 1.1,2021,crossref,verified,Deprecating TLS 1.0 and TLS 1.1,title=True year=True author=True pages=True,2026-12-24
+rfc9110,HTTP Semantics,2022,crossref,verified,HTTP Semantics,title=True year=True author=True pages=True,2026-12-24
+rfc9525,Service Identity in TLS,2023,crossref,verified,Service Identity in TLS,title=True year=True author=True pages=True,2026-12-24
+rfc5280,Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile,2008,crossref,verified,Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile,title=True year=True author=True pages=True,2026-12-24
+rfc2606,Reserved Top Level DNS Names,1999,crossref,verified,Reserved Top Level DNS Names,title=True year=True author=True pages=True,2026-12-24
+rfc7950,The YANG 1.1 Data Modeling Language,2016,crossref,verified,The YANG 1.1 Data Modeling Language,title=True year=True author=True pages=True,2026-12-24
+rfc7665,Service Function Chaining (SFC) Architecture,2015,crossref,verified,Service Function Chaining (SFC) Architecture,title=True year=True author=True pages=True,2026-12-24
+kazemian2012,Header Space Analysis: Static Checking for Networks,2012,fetch,verified,https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/kazemian,title_words=1.00 author=True,2026-12-24
+khurshid2013,VeriFlow: Verifying Network-Wide Invariants in Real Time,2013,fetch,verified,https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/khurshid,title_words=1.00 author=True,2026-12-24
+fogel2015,A General Approach to Network Configuration Analysis,2015,fetch,verified,https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/fogel,title_words=1.00 author=True,2026-12-24
+beckett2017,A General Approach to Network Configuration Verification,2017,crossref,verified,A General Approach to Network Configuration Verification,title=True year=True author=True pages=True,2026-12-24
+jayaraman2019,Validating Datacenters at Scale,2019,crossref,verified,Validating datacenters at scale,title=True year=True author=True pages=True,2026-12-24
+foster2011,Frenetic: A Network Programming Language,2011,crossref,verified,Frenetic a network programming language,title=True year=True author=True pages=True,2026-12-24
+anderson2014,NetKAT: Semantic Foundations for Networks,2014,crossref,verified,NetKAT semantic foundations for networks,title=True year=True author=True pages=True,2026-12-24
+demillo1978,Hints on Test Data Selection: Help for the Practicing Programmer,1978,crossref,verified,Hints on Test Data Selection: Help for the Practicing Programmer,title=True year=True author=True pages=True,2026-12-24
+jia2011,An Analysis and Survey of the Development of Mutation Testing,2011,crossref,verified,An Analysis and Survey of the Development of Mutation Testing,title=True year=True author=True pages=True,2026-12-24
+rahman2019,The Seven Sins: Security Smells in Infrastructure as Code Scripts,2019,crossref,verified,The Seven Sins: Security Smells in Infrastructure as Code Scripts,title=True year=True author=True pages=True,2026-12-24
+xu2013,Do Not Blame Users for Misconfigurations,2013,crossref,verified,Do not blame users for misconfigurations,title=True year=True author=True pages=True,2026-12-24
+yin2011,An Empirical Study on Configuration Errors in Commercial and Open Source Systems,2011,crossref,verified,An empirical study on configuration errors in commercial and open source systems,title=True year=True author=True pages=True,2026-12-24
+jsonschema2020,JSON Schema: A Media Type for Describing JSON Documents,2022,fetch,verified,https://json-schema.org/draft/2020-12/json-schema-core,title_words=1.00 author=True,2026-12-24
+nginxswitches,Command-line parameters,2026,fetch,verified,https://nginx.org/en/docs/switches.html,title_words=1.00 author=True,2026-12-24
+haproxymgmt,Management Guide,2026,fetch,verified,https://docs.haproxy.org/3.0/management.html,title_words=1.00 author=True,2026-12-24
+envoycli,Command line options,2026,fetch,verified,https://www.envoyproxy.io/docs/envoy/latest/operations/cli,title_words=1.00 author=True,2026-12-24
+istioanalyze,Diagnose your Configuration with Istioctl Analyze,2026,fetch,verified,https://istio.io/latest/docs/ops/diagnostic-tools/istioctl-analyze/,title_words=1.00 author=True,2026-12-24
+alshaer2004,Discovery of Policy Anomalies in Distributed Firewalls,2004,crossref,verified,Discovery of policy anomalies in distributed firewalls,title=True year=True author=True pages=True,2026-12-24
+alshaer2005,Conflict Classification and Analysis of Distributed Firewall Policies,2005,crossref,verified,Conflict classification and analysis of distributed firewall policies,title=True year=True author=True pages=True,2026-12-24
+wool2004,A Quantitative Study of Firewall Configuration Errors,2004,crossref,verified,A quantitative study of firewall configuration errors,title=True year=True author=True pages=True,2026-12-24
+mahajan2002,Understanding BGP Misconfiguration,2002,crossref,verified,Understanding BGP misconfiguration,title=True year=True author=True pages=True,2026-12-24
+gunawi2016,Why Does the Cloud Stop Computing? Lessons from Hundreds of Service Outages,2016,crossref,verified,Why Does the Cloud Stop Computing? Lessons from Hundreds of Service Outages,title=True year=True author=True pages=True,2026-12-24
+shambaugh2016,Rehearsal: A Configuration Verification Tool for Puppet,2016,crossref,verified,Rehearsal: a configuration verification tool for puppet,title=True year=True author=True pages=True,2026-12-24
+rahman2019map,A Systematic Mapping Study of Infrastructure as Code Research,2019,crossref,verified,A systematic mapping study of infrastructure as code research,title=True year=True author=True pages=True,2026-12-24
+just2014,Are Mutants a Valid Substitute for Real Faults in Software Testing?,2014,crossref,verified,Are mutants a valid substitute for real faults in software testing?,title=True year=True author=True pages=True,2026-12-24
+andrews2005,Is Mutation an Appropriate Tool for Testing Experiments?,2005,crossref,verified,Is mutation an appropriate tool for testing experiments?,title=True year=True author=True pages=True,2026-12-24
+offutt1992,Investigations of the Software Testing Coupling Effect,1992,crossref,verified,Investigations of the software testing coupling effect,title=True year=True author=True pages=True,2026-12-24
+papadakis2019,Mutation Testing Advances: An Analysis and Survey,2019,crossref,verified,Mutation Testing Advances: An Analysis and Survey,title=True year=True author=True pages=True,2026-12-24
+hagberg2008,"Exploring Network Structure, Dynamics, and Function using NetworkX",2008,fetch,verified,https://proceedings.scipy.org/articles/TCWV9851,title_words=1.00 author=True,2026-12-24
+opensslhost,X509\_check\_host - OpenSSL Documentation,2026,fetch,verified,https://docs.openssl.org/3.0/man3/X509_check_host/,title_words=1.00 author=True,2026-12-24
+gatewayapi,Gateway API v1.2.1,2024,fetch,verified,https://github.com/kubernetes-sigs/gateway-api/releases/tag/v1.2.1,title_words=1.00 author=True,2026-12-24
+envoygateway,Release v1.2.1,2024,fetch,verified,https://github.com/envoyproxy/gateway/releases/tag/v1.2.1,title_words=1.00 author=True,2026-12-24
+k8scrd,Extend the Kubernetes API with CustomResourceDefinitions,2026,fetch,verified,https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/,title_words=1.00 author=True,2026-12-24

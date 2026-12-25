@@ -1,0 +1,46 @@
+{
+  "density_sizes": [
+    20,
+    40,
+    80,
+    160,
+    320,
+    640,
+    1280
+  ],
+  "implementation": "CPython",
+  "jsonschema": "4.26.0",
+  "machine": "arm64",
+  "n_bases": 50,
+  "n_operators": 42,
+  "numpy": "2.2.6",
+  "pairs_per_base": 12,
+  "python": "3.13.13",
+  "pyyaml": "6.0.5",
+  "reps": 2,
+  "scale_seeds": [
+    7001,
+    7002,
+    7003
+  ],
+  "scale_sizes": [
+    10,
+    25,
+    50,
+    100,
+    200,
+    400,
+    800,
+    1600
+  ],
+  "scipy": "1.15.3",
+  "sizes": [
+    12,
+    20,
+    30,
+    45,
+    60
+  ],
+  "system": "Darwin",
+  "timing_repeats": 5
+}

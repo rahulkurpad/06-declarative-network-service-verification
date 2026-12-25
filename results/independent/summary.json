@@ -1,0 +1,2618 @@
+{
+ "blind_reasons": [
+  "Listener name must be unique within the Gateway",
+  "ListenerReasonInvalidRouteKinds",
+  "ListenerReasonRefNotPermitted",
+  "RequestRedirect filter must not be used together with backendRefs",
+  "RouteReasonNoMatchingParent",
+  "RouteReasonNotAllowedByListeners",
+  "RouteReasonRefNotPermitted",
+  "tls must not be specified for protocols ['HTTP', 'TCP', 'UDP']"
+ ],
+ "checkers": [
+  "nstl38",
+  "nstl35",
+  "nstl_schema",
+  "nstl_semantic",
+  "translator",
+  "admission",
+  "admission_or_nstl38",
+  "egctl"
+ ],
+ "counts": {
+  "by_source": {
+   "benign-mutant": 135,
+   "spec-mutant": 788,
+   "upstream-base": 1,
+   "upstream-negative": 16,
+   "upstream-positive": 36
+  },
+  "cases": 976,
+  "labels": {
+   "benign-mutant|valid": 179,
+   "spec-mutant|invalid": 788,
+   "upstream-base|valid": 4,
+   "upstream-negative|invalid": 21,
+   "upstream-negative|valid": 7,
+   "upstream-positive|valid": 56
+  },
+  "spec_ops": 24
+ },
+ "egctl_error_cases": 374,
+ "environment": {
+  "admission_objects": 760,
+  "cel_messages": 59,
+  "cryptography": "51.0.1",
+  "egctl": "v1.2.1",
+  "etcd": "etcd Version: 3.5.15",
+  "evaluated_utc": "2026-12-24T20:22:49Z",
+  "extension_rules": [
+   "LB007",
+   "LB008",
+   "RT008"
+  ],
+  "freeze_utc": "2026-12-24T20:14:52Z",
+  "gateway_api": "v1.2.1",
+  "jsonschema": "4.26.0",
+  "kube_apiserver": "Kubernetes v1.31.0",
+  "kube_server": "v1.31.0",
+  "kubectl": "v1.31.0",
+  "platform": "macOS-26.7.5-arm64-arm-64bit-Mach-O",
+  "python": "3.13.13",
+  "pyyaml": "6.0.5",
+  "runtime_s": 264.9
+ },
+ "false_alarms": {
+  "admission": {
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
+   "n": 246
+  },
+  "admission_or_nstl38": {
+   "by_source": {
+    "upstream-base": 1,
+    "upstream-negative": 1,
+    "upstream-positive": 9
+   },
+   "details": {
+    "LB007": 5,
+    "RT007": 4,
+    "RT008": 2
+   },
+   "flagged": 11,
+   "n": 246
+  },
+  "egctl": {
+   "by_source": {
+    "upstream-positive": 5
+   },
+   "details": {
+    "Accepted=False:NoReadyListeners": 3,
+    "Accepted=False:NotAllowedByListeners": 2
+   },
+   "flagged": 5,
+   "n": 246
+  },
+  "nstl35": {
+   "by_source": {
+    "upstream-positive": 4
+   },
+   "details": {
+    "RT007": 4
+   },
+   "flagged": 4,
+   "n": 246
+  },
+  "nstl38": {
+   "by_source": {
+    "upstream-base": 1,
+    "upstream-negative": 1,
+    "upstream-positive": 9
+   },
+   "details": {
+    "LB007": 5,
+    "RT007": 4,
+    "RT008": 2
+   },
+   "flagged": 11,
+   "n": 246
+  },
+  "nstl_schema": {
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
+   "n": 246
+  },
+  "nstl_semantic": {
+   "by_source": {
+    "upstream-base": 1,
+    "upstream-negative": 1,
+    "upstream-positive": 9
+   },
+   "details": {
+    "LB007": 5,
+    "RT007": 4,
+    "RT008": 2
+   },
+   "flagged": 11,
+   "n": 246
+  },
+  "translator": {
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
+   "n": 246
+  }
+ },
+ "labels_dropped_absent_object": 41,
+ "mutant_overall": {
+  "admission": {
+   "by_layer": {
+    "admission": {
+     "flag": 1.0,
+     "match": 1.0,
+     "n": 373,
+     "op_mean_flag": 1.0,
+     "ops": 10,
+     "ops_all": 10,
+     "ops_none": 0
+    },
+    "status": {
+     "flag": 0.0024,
+     "match": 0.0024,
+     "n": 415,
+     "op_mean_flag": 0.0017,
+     "ops": 14,
+     "ops_all": 0,
+     "ops_none": 13
+    }
+   },
+   "ci_bases": [
+    0.4613,
+    0.4883
+   ],
+   "dep": 0,
+   "dep_relevant": 0,
+   "flag": 0.4746,
+   "match": 0.4746,
+   "n": 788
+  },
+  "admission_or_nstl38": {
+   "by_layer": {
+    "admission": {
+     "flag": 1.0,
+     "match": 1.0,
+     "n": 373,
+     "op_mean_flag": 1.0,
+     "ops": 10,
+     "ops_all": 10,
+     "ops_none": 0
+    },
+    "status": {
+     "flag": 0.4241,
+     "match": 0.4096,
+     "n": 415,
+     "op_mean_flag": 0.5219,
+     "ops": 14,
+     "ops_all": 3,
+     "ops_none": 5
+    }
+   },
+   "ci_bases": [
+    0.6667,
+    0.7232
+   ],
+   "dep": 87,
+   "dep_relevant": 0,
+   "flag": 0.6967,
+   "match": 0.6891,
+   "n": 788
+  },
+  "egctl": {
+   "by_layer": {
+    "admission": {
+     "flag": 1.0,
+     "match": 1.0,
+     "n": 373,
+     "op_mean_flag": 1.0,
+     "ops": 10,
+     "ops_all": 10,
+     "ops_none": 0
+    },
+    "status": {
+     "flag": 0.8479,
+     "match": 0.7606,
+     "n": 355,
+     "op_mean_flag": 0.7012,
+     "ops": 11,
+     "ops_all": 4,
+     "ops_none": 3
+    }
+   },
+   "ci_bases": [
+    0.9063,
+    0.9427
+   ],
+   "dep": 0,
+   "dep_relevant": 0,
+   "flag": 0.9258,
+   "match": 0.8832,
+   "n": 728
+  },
+  "nstl35": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.4987,
+     "match": 0.4718,
+     "n": 373,
+     "op_mean_flag": 0.5539,
+     "ops": 10,
+     "ops_all": 2,
+     "ops_none": 3
+    },
+    "status": {
+     "flag": 0.3325,
+     "match": 0.3133,
+     "n": 415,
+     "op_mean_flag": 0.4036,
+     "ops": 14,
+     "ops_all": 3,
+     "ops_none": 7
+    }
+   },
+   "ci_bases": [
+    0.3534,
+    0.4631
+   ],
+   "dep": 101,
+   "dep_relevant": 64,
+   "flag": 0.4112,
+   "match": 0.3883,
+   "n": 788
+  },
+  "nstl38": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.5791,
+     "match": 0.5523,
+     "n": 373,
+     "op_mean_flag": 0.6271,
+     "ops": 10,
+     "ops_all": 2,
+     "ops_none": 2
+    },
+    "status": {
+     "flag": 0.4217,
+     "match": 0.4072,
+     "n": 415,
+     "op_mean_flag": 0.5202,
+     "ops": 14,
+     "ops_all": 3,
+     "ops_none": 6
+    }
+   },
+   "ci_bases": [
+    0.4446,
+    0.5432
+   ],
+   "dep": 166,
+   "dep_relevant": 72,
+   "flag": 0.4962,
+   "match": 0.4759,
+   "n": 788
+  },
+  "nstl_schema": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.4718,
+     "match": 0.4718,
+     "n": 373,
+     "op_mean_flag": 0.5343,
+     "ops": 10,
+     "ops_all": 2,
+     "ops_none": 4
+    },
+    "status": {
+     "flag": 0.0,
+     "match": 0.0,
+     "n": 415,
+     "op_mean_flag": 0.0,
+     "ops": 14,
+     "ops_all": 0,
+     "ops_none": 14
+    }
+   },
+   "ci_bases": [
+    0.1959,
+    0.2487
+   ],
+   "dep": 41,
+   "dep_relevant": 7,
+   "flag": 0.2234,
+   "match": 0.2234,
+   "n": 788
+  },
+  "nstl_semantic": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.1126,
+     "match": 0.0804,
+     "n": 373,
+     "op_mean_flag": 0.1128,
+     "ops": 10,
+     "ops_all": 0,
+     "ops_none": 7
+    },
+    "status": {
+     "flag": 0.4217,
+     "match": 0.4072,
+     "n": 415,
+     "op_mean_flag": 0.5202,
+     "ops": 14,
+     "ops_all": 3,
+     "ops_none": 6
+    }
+   },
+   "ci_bases": [
+    0.2439,
+    0.3062
+   ],
+   "dep": 126,
+   "dep_relevant": 65,
+   "flag": 0.2754,
+   "match": 0.2525,
+   "n": 788
+  },
+  "translator": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.0,
+     "match": 0.0,
+     "n": 373,
+     "op_mean_flag": 0.0,
+     "ops": 10,
+     "ops_all": 0,
+     "ops_none": 10
+    },
+    "status": {
+     "flag": 0.1976,
+     "match": 0.1976,
+     "n": 415,
+     "op_mean_flag": 0.1429,
+     "ops": 14,
+     "ops_all": 2,
+     "ops_none": 12
+    }
+   },
+   "ci_bases": [
+    0.0959,
+    0.1128
+   ],
+   "dep": 0,
+   "dep_relevant": 0,
+   "flag": 0.1041,
+   "match": 0.1041,
+   "n": 788
+  }
+ },
+ "nstl_false_alarm_objects": [
+  {
+   "labels": 1,
+   "object": "Gateway/gateway-conformance-infra/same-namespace-with-https-listener",
+   "rules": "LB007"
+  },
+  {
+   "labels": 1,
+   "object": "Gateway/gateway-conformance-infra/http-listener-isolation",
+   "rules": "LB007"
+  },
+  {
+   "labels": 1,
+   "object": "Gateway/gateway-conformance-infra/http-listener-isolation-with-hostname-intersection",
+   "rules": "LB007"
+  },
+  {
+   "labels": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/attaches-to-wildcard-example-com-with-hostname-intersection",
+   "rules": "RT008"
+  },
+  {
+   "labels": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/specific-host-matches-listener-wildcard-host",
+   "rules": "RT008"
+  },
+  {
+   "labels": 1,
+   "object": "Gateway/gateway-conformance-infra/httproute-listener-hostname-matching",
+   "rules": "LB007"
+  },
+  {
+   "labels": 1,
+   "object": "Gateway/gateway-conformance-infra/httproute-listener-port-matching",
+   "rules": "LB007"
+  },
+  {
+   "labels": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/http-route-for-listener-on-port-80",
+   "rules": "RT007"
+  },
+  {
+   "labels": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/http-route-for-listener-on-port-8080",
+   "rules": "RT007"
+  },
+  {
+   "labels": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/http-route-for-listener-on-port-443",
+   "rules": "RT007"
+  },
+  {
+   "labels": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/redirect-scheme",
+   "rules": "RT007"
+  }
+ ],
+ "per_operator": {
+  "GW-BACKEND-INVALID-KIND": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "admission_or_nstl38": {
+    "dep": 41,
+    "flag": 0.7885,
+    "match": 0.7885,
+    "n": 52
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "layer": "status",
+   "n": 52,
+   "nstl35": {
+    "dep": 41,
+    "flag": 0.7885,
+    "match": 0.7885,
+    "n": 52
+   },
+   "nstl38": {
+    "dep": 41,
+    "flag": 0.7885,
+    "match": 0.7885,
+    "n": 52
+   },
+   "nstl_rules_mapped": [
+    "LB002"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "nstl_semantic": {
+    "dep": 41,
+    "flag": 0.7885,
+    "match": 0.7885,
+    "n": 52
+   },
+   "reason": "RouteReasonInvalidKind",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   }
+  },
+  "GW-BACKEND-NOT-FOUND": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 0.8269,
+    "match": 0.8269,
+    "n": 52
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 0.9808,
+    "match": 0.9808,
+    "n": 52
+   },
+   "layer": "status",
+   "n": 52,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.8269,
+    "match": 0.8269,
+    "n": 52
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.8269,
+    "match": 0.8269,
+    "n": 52
+   },
+   "nstl_rules_mapped": [
+    "LB002",
+    "LB003",
+    "RT003"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.8269,
+    "match": 0.8269,
+    "n": 52
+   },
+   "reason": "RouteReasonBackendNotFound",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   }
+  },
+  "GW-BACKEND-PORT-MISSING": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "layer": "admission",
+   "n": 52,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.8077,
+    "match": 0.8077,
+    "n": 52
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.8077,
+    "match": 0.8077,
+    "n": 52
+   },
+   "nstl_rules_mapped": [
+    "SCH001"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.8077,
+    "match": 0.8077,
+    "n": 52
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "reason": "Must have port for Service reference",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   }
+  },
+  "GW-BACKEND-REF-NOT-PERMITTED": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": null,
+    "match": null,
+    "n": 0
+   },
+   "layer": "status",
+   "n": 52,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "nstl_rules_mapped": [],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "reason": "RouteReasonRefNotPermitted",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   }
+  },
+  "GW-BACKEND-UNSUPPORTED-PROTOCOL": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 0.8293,
+    "match": 0.8293,
+    "n": 41
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "layer": "status",
+   "n": 41,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.8293,
+    "match": 0.8293,
+    "n": 41
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.8293,
+    "match": 0.8293,
+    "n": 41
+   },
+   "nstl_rules_mapped": [
+    "TL005"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.8293,
+    "match": 0.8293,
+    "n": 41
+   },
+   "reason": "RouteReasonUnsupportedProtocol",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   }
+  },
+  "GW-BACKEND-WEIGHT-OUT-OF-RANGE": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "layer": "admission",
+   "n": 52,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.8269,
+    "match": 0.8269,
+    "n": 52
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.8269,
+    "match": 0.8269,
+    "n": 52
+   },
+   "nstl_rules_mapped": [
+    "SCH001"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.8269,
+    "match": 0.8269,
+    "n": 52
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "reason": "OpenAPI maximum 1000000 on backendRef weight",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   }
+  },
+  "GW-CERT-REF-MISSING": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "admission_or_nstl38": {
+    "dep": 2,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": null,
+    "match": null,
+    "n": 0
+   },
+   "layer": "status",
+   "n": 4,
+   "nstl35": {
+    "dep": 2,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "nstl38": {
+    "dep": 2,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "nstl_rules_mapped": [
+    "TL004"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "nstl_semantic": {
+    "dep": 2,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "reason": "ListenerReasonInvalidCertificateRef",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   }
+  },
+  "GW-CERT-REF-WRONG-KIND": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "admission_or_nstl38": {
+    "dep": 4,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": null,
+    "match": null,
+    "n": 0
+   },
+   "layer": "status",
+   "n": 4,
+   "nstl35": {
+    "dep": 4,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "nstl38": {
+    "dep": 4,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "nstl_rules_mapped": [
+    "TL004"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "nstl_semantic": {
+    "dep": 4,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "reason": "ListenerReasonInvalidCertificateRef",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   }
+  },
+  "GW-HOSTNAME-NO-INTERSECTION": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 9
+   },
+   "admission_or_nstl38": {
+    "dep": 8,
+    "flag": 0.8889,
+    "match": 0.8889,
+    "n": 9
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 0.8889,
+    "match": 0.8889,
+    "n": 9
+   },
+   "layer": "status",
+   "n": 9,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 9
+   },
+   "nstl38": {
+    "dep": 8,
+    "flag": 0.8889,
+    "match": 0.8889,
+    "n": 9
+   },
+   "nstl_rules_mapped": [
+    "RT008"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 9
+   },
+   "nstl_semantic": {
+    "dep": 8,
+    "flag": 0.8889,
+    "match": 0.8889,
+    "n": 9
+   },
+   "reason": "RouteReasonNoMatchingListenerHostname",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 9
+   }
+  },
+  "GW-HTTPS-WITHOUT-TLS": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "admission_or_nstl38": {
+    "dep": 2,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "layer": "status",
+   "n": 4,
+   "nstl35": {
+    "dep": 2,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "nstl38": {
+    "dep": 2,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "nstl_rules_mapped": [
+    "TL004"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "nstl_semantic": {
+    "dep": 2,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "reason": "Listener.TLS is required if the Protocol field is HTTPS",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   }
+  },
+  "GW-LISTENER-COMBINATION-DUPLICATE": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "layer": "admission",
+   "n": 41,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl38": {
+    "dep": 28,
+    "flag": 0.7317,
+    "match": 0.7317,
+    "n": 41
+   },
+   "nstl_rules_mapped": [
+    "LB007"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_semantic": {
+    "dep": 28,
+    "flag": 0.7317,
+    "match": 0.7317,
+    "n": 41
+   },
+   "reason": "Combination of port, protocol and hostname must be unique for each listener",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   }
+  },
+  "GW-LISTENER-HOSTNAME-INVALID": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 10
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 10
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 10
+   },
+   "layer": "admission",
+   "n": 10,
+   "nstl35": {
+    "dep": 3,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 10
+   },
+   "nstl38": {
+    "dep": 3,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 10
+   },
+   "nstl_rules_mapped": [
+    "SCH001"
+   ],
+   "nstl_schema": {
+    "dep": 3,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 10
+   },
+   "nstl_semantic": {
+    "dep": 1,
+    "flag": 0.2,
+    "match": 0.0,
+    "n": 10
+   },
+   "reason": "OpenAPI pattern on listener hostname",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 10
+   }
+  },
+  "GW-LISTENER-INVALID-ROUTE-KIND": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 0.9024,
+    "match": 0.9024,
+    "n": 41
+   },
+   "layer": "status",
+   "n": 41,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_rules_mapped": [],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "reason": "ListenerReasonInvalidRouteKinds",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   }
+  },
+  "GW-LISTENER-NAME-DUPLICATE": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "layer": "admission",
+   "n": 41,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_rules_mapped": [],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "reason": "Listener name must be unique within the Gateway",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   }
+  },
+  "GW-LISTENER-PORT-OUT-OF-RANGE": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "layer": "admission",
+   "n": 41,
+   "nstl35": {
+    "dep": 31,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "nstl38": {
+    "dep": 31,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "nstl_rules_mapped": [
+    "SCH001"
+   ],
+   "nstl_schema": {
+    "dep": 31,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "reason": "OpenAPI maximum 65535 on listener port",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   }
+  },
+  "GW-LISTENER-PROTOCOL-CONFLICT": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "admission_or_nstl38": {
+    "dep": 30,
+    "flag": 0.9487,
+    "match": 0.7949,
+    "n": 39
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 0.2051,
+    "n": 39
+   },
+   "layer": "status",
+   "n": 39,
+   "nstl35": {
+    "dep": 1,
+    "flag": 0.2051,
+    "match": 0.0,
+    "n": 39
+   },
+   "nstl38": {
+    "dep": 30,
+    "flag": 0.9487,
+    "match": 0.7949,
+    "n": 39
+   },
+   "nstl_rules_mapped": [
+    "LB007"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "nstl_semantic": {
+    "dep": 30,
+    "flag": 0.9487,
+    "match": 0.7949,
+    "n": 39
+   },
+   "reason": "ListenerReasonProtocolConflict",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   }
+  },
+  "GW-PARENT-PORT-NO-MATCH": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0244,
+    "match": 0.0244,
+    "n": 41
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 0.0244,
+    "match": 0.0244,
+    "n": 41
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "layer": "status",
+   "n": 41,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_rules_mapped": [],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "reason": "RouteReasonNoMatchingParent",
+   "translator": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   }
+  },
+  "GW-PARENT-SECTION-NO-MATCH": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "layer": "status",
+   "n": 41,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_rules_mapped": [],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "reason": "RouteReasonNoMatchingParent",
+   "translator": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   }
+  },
+  "GW-PATH-NOT-ABSOLUTE": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 40
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 40
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 40
+   },
+   "layer": "admission",
+   "n": 40,
+   "nstl35": {
+    "dep": 7,
+    "flag": 0.875,
+    "match": 0.875,
+    "n": 40
+   },
+   "nstl38": {
+    "dep": 7,
+    "flag": 0.875,
+    "match": 0.875,
+    "n": 40
+   },
+   "nstl_rules_mapped": [
+    "SCH001"
+   ],
+   "nstl_schema": {
+    "dep": 7,
+    "flag": 0.875,
+    "match": 0.875,
+    "n": 40
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 40
+   },
+   "reason": "value must be an absolute path and start with '/' when type one of ['Exact', 'PathPrefix']",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 40
+   }
+  },
+  "GW-REDIRECT-WITH-BACKENDS": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 51
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 51
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 51
+   },
+   "layer": "admission",
+   "n": 51,
+   "nstl35": {
+    "dep": 10,
+    "flag": 0.1961,
+    "match": 0.0,
+    "n": 51
+   },
+   "nstl38": {
+    "dep": 10,
+    "flag": 0.1961,
+    "match": 0.0,
+    "n": 51
+   },
+   "nstl_rules_mapped": [],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 51
+   },
+   "nstl_semantic": {
+    "dep": 10,
+    "flag": 0.1961,
+    "match": 0.0,
+    "n": 51
+   },
+   "reason": "RequestRedirect filter must not be used together with backendRefs",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 51
+   }
+  },
+  "GW-ROUTE-HOSTNAME-INVALID": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 6
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 6
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 6
+   },
+   "layer": "admission",
+   "n": 6,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.8333,
+    "match": 0.8333,
+    "n": 6
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.8333,
+    "match": 0.8333,
+    "n": 6
+   },
+   "nstl_rules_mapped": [
+    "SCH001"
+   ],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.8333,
+    "match": 0.8333,
+    "n": 6
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 6
+   },
+   "reason": "OpenAPI pattern on HTTPRoute hostnames",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 6
+   }
+  },
+  "GW-ROUTE-KIND-NOT-ALLOWED": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 0.9412,
+    "match": 0.9412,
+    "n": 34
+   },
+   "layer": "status",
+   "n": 34,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   },
+   "nstl_rules_mapped": [],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   },
+   "reason": "RouteReasonNotAllowedByListeners",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   }
+  },
+  "GW-ROUTE-NAMESPACE-NOT-ALLOWED": {
+   "admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "layer": "status",
+   "n": 1,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "nstl_rules_mapped": [],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "reason": "RouteReasonNotAllowedByListeners",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   }
+  },
+  "GW-TLS-ON-HTTP-LISTENER": {
+   "admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 39
+   },
+   "admission_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 39
+   },
+   "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 39
+   },
+   "layer": "admission",
+   "n": 39,
+   "nstl35": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "nstl38": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "nstl_rules_mapped": [],
+   "nstl_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "nstl_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "reason": "tls must not be specified for protocols ['HTTP', 'TCP', 'UDP']",
+   "translator": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   }
+  }
+ },
+ "rule_coverage": {
+  "fired_anywhere": {
+   "LB002": 87,
+   "LB007": 1169,
+   "RT001": 1,
+   "RT005": 1,
+   "RT007": 118,
+   "RT008": 50,
+   "SCH001": 2143,
+   "TL002": 11,
+   "TL004": 17,
+   "TL005": 40
+  },
+  "fired_on_matched_faults": {
+   "LB002": 87,
+   "LB007": 61,
+   "RT008": 9,
+   "SCH001": 176,
+   "TL002": 4,
+   "TL004": 17,
+   "TL005": 34
+  },
+  "masked": [
+   "HC001",
+   "HC002",
+   "HC003",
+   "HC004",
+   "HC005",
+   "RT004",
+   "TL001"
+  ],
+  "n_rules": 38,
+  "never_fired": [
+   "DP001",
+   "DP002",
+   "DP003",
+   "DP004",
+   "DP005",
+   "LB001",
+   "LB003",
+   "LB004",
+   "LB005",
+   "LB006",
+   "LB008",
+   "PL001",
+   "PL002",
+   "PL003",
+   "PL004",
+   "RT002",
+   "RT003",
+   "RT006",
+   "TL003",
+   "TL006",
+   "TL007"
+  ]
+ },
+ "upstream_by_reason": {
+  "ListenerReasonInvalidCertificateRef": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 4
+   },
+   "admission_or_nstl38": {
+    "flagged": 4,
+    "matched": 4,
+    "n": 4
+   },
+   "egctl": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 0
+   },
+   "nstl35": {
+    "flagged": 4,
+    "matched": 4,
+    "n": 4
+   },
+   "nstl38": {
+    "flagged": 4,
+    "matched": 4,
+    "n": 4
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 4
+   },
+   "nstl_semantic": {
+    "flagged": 4,
+    "matched": 4,
+    "n": 4
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 4
+   }
+  },
+  "ListenerReasonInvalidRouteKinds": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "admission_or_nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "egctl": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "nstl35": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "nstl_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   }
+  },
+  "ListenerReasonRefNotPermitted": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "admission_or_nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "egctl": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 0
+   },
+   "nstl35": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "nstl_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   }
+  },
+  "ListenerResolvedRefsFalse(any reason)": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "admission_or_nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "egctl": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 0
+   },
+   "nstl35": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "nstl_semantic": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   }
+  },
+  "RouteReasonBackendNotFound": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "admission_or_nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "egctl": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl35": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "nstl_semantic": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   }
+  },
+  "RouteReasonInvalidKind": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "admission_or_nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "egctl": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl35": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "nstl_semantic": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   }
+  },
+  "RouteReasonNoMatchingListenerHostname": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "admission_or_nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "egctl": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl35": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "nstl_semantic": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   }
+  },
+  "RouteReasonNoMatchingParent": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "admission_or_nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "egctl": {
+    "flagged": 3,
+    "matched": 3,
+    "n": 3
+   },
+   "nstl35": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "nstl_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "translator": {
+    "flagged": 3,
+    "matched": 3,
+    "n": 3
+   }
+  },
+  "RouteReasonNotAllowedByListeners": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "admission_or_nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "egctl": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "nstl35": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "nstl_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   }
+  },
+  "RouteReasonRefNotPermitted": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "admission_or_nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "egctl": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 0
+   },
+   "nstl35": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "nstl38": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "nstl_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   }
+  },
+  "RouteResolvedRefsFalse(any reason)": {
+   "admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "admission_or_nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "egctl": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl35": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "nstl_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "nstl_semantic": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "translator": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   }
+  }
+ },
+ "upstream_cases": [
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": 1,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "Gateway/gateway-conformance-infra/gateway-only-invalid-route-kind",
+   "reason": "ListenerReasonInvalidRouteKinds",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": 1,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "Gateway/gateway-conformance-infra/gateway-supported-and-invalid-route-kind",
+   "reason": "ListenerReasonInvalidRouteKinds",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 1,
+   "egctl": null,
+   "nstl35": 1,
+   "nstl38": 1,
+   "nstl_schema": 0,
+   "nstl_semantic": 1,
+   "object": "Gateway/gateway-conformance-infra/gateway-certificate-nonexistent-secret",
+   "reason": "ListenerReasonInvalidCertificateRef",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 1,
+   "egctl": null,
+   "nstl35": 1,
+   "nstl38": 1,
+   "nstl_schema": 0,
+   "nstl_semantic": 1,
+   "object": "Gateway/gateway-conformance-infra/gateway-certificate-unsupported-group",
+   "reason": "ListenerReasonInvalidCertificateRef",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 1,
+   "egctl": null,
+   "nstl35": 1,
+   "nstl38": 1,
+   "nstl_schema": 0,
+   "nstl_semantic": 1,
+   "object": "Gateway/gateway-conformance-infra/gateway-certificate-unsupported-kind",
+   "reason": "ListenerReasonInvalidCertificateRef",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 1,
+   "egctl": null,
+   "nstl35": 1,
+   "nstl38": 1,
+   "nstl_schema": 0,
+   "nstl_semantic": 1,
+   "object": "Gateway/gateway-conformance-infra/gateway-certificate-malformed-secret",
+   "reason": "ListenerReasonInvalidCertificateRef",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": null,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "Gateway/gateway-conformance-infra/gateway-secret-invalid-reference-grant",
+   "reason": "ListenerReasonRefNotPermitted",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": null,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "Gateway/gateway-conformance-infra/gateway-secret-missing-reference-grant",
+   "reason": "ListenerReasonRefNotPermitted",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 1,
+   "egctl": null,
+   "nstl35": 1,
+   "nstl38": 1,
+   "nstl_schema": 0,
+   "nstl_semantic": 1,
+   "object": "Gateway/gateway-conformance-infra/unresolved-gateway-with-one-attached-unresolved-route",
+   "reason": "ListenerResolvedRefsFalse(any reason)",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 1,
+   "egctl": 1,
+   "nstl35": 1,
+   "nstl38": 1,
+   "nstl_schema": 0,
+   "nstl_semantic": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/http-route-4",
+   "reason": "RouteResolvedRefsFalse(any reason)",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": 1,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "HTTPRoute/gateway-conformance-infra/disallowed-kind",
+   "reason": "RouteReasonNotAllowedByListeners",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 1,
+   "egctl": 1,
+   "nstl35": 0,
+   "nstl38": 1,
+   "nstl_schema": 0,
+   "nstl_semantic": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/no-intersecting-hosts",
+   "reason": "RouteReasonNoMatchingListenerHostname",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 1,
+   "egctl": 1,
+   "nstl35": 1,
+   "nstl38": 1,
+   "nstl_schema": 0,
+   "nstl_semantic": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/invalid-backend-ref-unknown-kind",
+   "reason": "RouteReasonInvalidKind",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": null,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "HTTPRoute/gateway-conformance-infra/invalid-cross-namespace-backend-ref",
+   "reason": "RouteReasonRefNotPermitted",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": 1,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "HTTPRoute/gateway-conformance-web-backend/invalid-cross-namespace-parent-ref",
+   "reason": "RouteReasonNotAllowedByListeners",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 1,
+   "egctl": 1,
+   "nstl35": 1,
+   "nstl38": 1,
+   "nstl_schema": 0,
+   "nstl_semantic": 1,
+   "object": "HTTPRoute/gateway-conformance-infra/invalid-nonexistent-backend-ref",
+   "reason": "RouteReasonBackendNotFound",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": 1,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "HTTPRoute/gateway-conformance-infra/httproute-listener-not-matching-route-port",
+   "reason": "RouteReasonNoMatchingParent",
+   "translator": 1
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": 1,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "HTTPRoute/gateway-conformance-infra/httproute-listener-not-matching-section-name",
+   "reason": "RouteReasonNoMatchingParent",
+   "translator": 1
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": 1,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "HTTPRoute/gateway-conformance-infra/httproute-listener-section-name-not-matching-port",
+   "reason": "RouteReasonNoMatchingParent",
+   "translator": 1
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": null,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "HTTPRoute/gateway-conformance-infra/reference-grant",
+   "reason": "RouteReasonRefNotPermitted",
+   "translator": 0
+  },
+  {
+   "admission": 0,
+   "admission_or_nstl38": 0,
+   "egctl": null,
+   "nstl35": 0,
+   "nstl38": 0,
+   "nstl_schema": 0,
+   "nstl_semantic": 0,
+   "object": "HTTPRoute/gateway-conformance-infra/invalid-reference-grant",
+   "reason": "RouteReasonRefNotPermitted",
+   "translator": 0
+  }
+ ],
+ "upstream_faults": {
+  "admission": {
+   "dependent_relevant": 0,
+   "flagged": 0,
+   "matched": 0,
+   "n": 21,
+   "translator_dependent": 0
+  },
+  "admission_or_nstl38": {
+   "dependent_relevant": 0,
+   "flagged": 9,
+   "matched": 9,
+   "n": 21,
+   "translator_dependent": 7
+  },
+  "egctl": {
+   "dependent_relevant": 0,
+   "flagged": 11,
+   "matched": 11,
+   "n": 11,
+   "translator_dependent": 0
+  },
+  "nstl35": {
+   "dependent_relevant": 4,
+   "flagged": 8,
+   "matched": 8,
+   "n": 21,
+   "translator_dependent": 6
+  },
+  "nstl38": {
+   "dependent_relevant": 5,
+   "flagged": 9,
+   "matched": 9,
+   "n": 21,
+   "translator_dependent": 7
+  },
+  "nstl_schema": {
+   "dependent_relevant": 0,
+   "flagged": 0,
+   "matched": 0,
+   "n": 21,
+   "translator_dependent": 0
+  },
+  "nstl_semantic": {
+   "dependent_relevant": 5,
+   "flagged": 9,
+   "matched": 9,
+   "n": 21,
+   "translator_dependent": 7
+  },
+  "translator": {
+   "dependent_relevant": 0,
+   "flagged": 3,
+   "matched": 3,
+   "n": 21,
+   "translator_dependent": 0
+  }
+ }
+}

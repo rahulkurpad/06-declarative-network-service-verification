@@ -1,0 +1,457 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\input{generated/numbers.tex}
+\input{generated/numbers_independent.tex}
+\graphicspath{{figures/}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{A Mutation Benchmark and Gap Analysis for a Static Verifier of Declarative Network-Service Configuration}
+
+\author{Rahul~Kurpad%
+\thanks{Rahul Kurpad is an independent researcher. Contact: rahul.kurpad@gmail.com. ORCID: 0009-0007-1478-9881.}}
+
+\markboth{}{Kurpad: Mutation Benchmark and Gap Analysis for Network-Service Verification}
+
+\maketitle
+
+\begin{abstract}
+Load balancing, routing, TLS, health checks, service dependencies and access policy are usually configured in separate files, and many faults appear only where two of them disagree. I define NSTL, a declarative language that holds all six concerns in one document, and a static verifier with \NRules{} rules, and evaluate it twice. A seeded mutation benchmark with \NFaultOps{} fault, \NBenignOps{} benign and \NGapOps{} gap operators on \NBases{} synthetic documents compares classes of checker. The verifier flags all \NSingle{} distinct fault mutants, which holds by construction; a simulated probe flags \ProbeRate\% (95\% interval over bases \ProbeBaseLo--\ProbeBaseHi\%), and lint, a reference check and schema validation flag \LintRate\%, \RefRate\% and \SchRate\%. Because that benchmark shares an author with the rules, I also built an independent corpus from the Gateway API v1.2.1 conformance suite: \IndUpFaults{} faulty objects written and labelled by the Gateway API project, \IndUpPos{} positive tests, and \IndMutants{} mutants whose fault classes come from upstream condition reasons and CRD validation rules, frozen before evaluation. There the verifier flags \IndUpNstl{} of the \IndUpFaults{} upstream faults and \IndMutNstl\% of the mutants, Kubernetes admission validation \IndMutAdm\%, admission followed by the verifier \IndMutComb\%, and Envoy Gateway's offline translator \IndMutEg\%. The verifier is blind to faults that need namespaces, reference grants or route kinds, and raises \IndFANstl{} false alarms on \IndValid{} valid objects where its semantics are stricter than Gateway API's. No production configuration was used. Code, data and raw results are released.
+\end{abstract}
+
+\begin{IEEEkeywords}
+network service management, configuration verification, declarative languages, mutation testing, load balancing, TLS, policy conflicts
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{} service behind a load balancer depends on at least six kinds of configuration agreeing with each other. The balancer needs a pool with live members and a route that reaches it. The listener needs a certificate that covers the host name clients ask for. The health check has to probe a port the member exposes, with a protocol that member speaks. Declared dependencies between services must not form a cycle, and the access policy has to allow the flows the other files assume. Each of these is simple alone. The faults I care about sit between files: a policy edit that blocks the balancer from a backend, a route added at the wrong priority that shadows an older one, an upstream protocol changed on one side only.
+
+Network verification research has produced strong tools for forwarding state and routing protocols~\cite{kazemian2012,khurshid2013,fogel2015,beckett2017,jayaraman2019} and network programming languages with formal semantics~\cite{foster2011,anderson2014}. Application-layer service configuration gets less of this treatment. Empirical studies show that misconfiguration is a leading cause of failures~\cite{yin2011,xu2013} and that infrastructure-as-code scripts contain recurring security smells~\cite{rahman2019}. I could not find a public, reproducible benchmark that injects known faults into service-level configuration and reports what each class of checker catches.
+
+This paper makes the following contributions.
+\begin{enumerate}
+\item NSTL, a declarative language for services, load balancers, certificates and access policy, with a small template layer that expands to a core document (Section~\ref{sec:lang}).
+\item A static verifier with \NRules{} rules in seven families and stable rule identifiers (Section~\ref{sec:verifier}).
+\item A mutation benchmark with seeded generation, fault, benign and gap operators, duplicate removal by document hash, four baselines, and a mapping from every operator to a fault kind and to published literature (Section~\ref{sec:bench}).
+\item Results reported per operator, per class and per fault kind, with bootstrap intervals over bases and over operators, an explicit account of which results are circular, and independent oracles for the shared semantics and four rules (Sections~\ref{sec:circ} and~\ref{sec:results}).
+\item A gap analysis that separates faults a new rule can catch from faults that need stated intent, a list of rules the benchmark never exercises, and scaling in both services and routes (Section~\ref{sec:results}).
+\item An independent evaluation on public Gateway API conformance manifests and spec-derived mutants, frozen before it ran, that compares the verifier with Kubernetes admission validation and an open-source Gateway API implementation, and separates schema validation from cross-resource checks (Section~\ref{sec:gwapi}).
+\end{enumerate}
+The claims are narrow. The benchmark compares classes of checker on one author's fault model. It does not estimate how often any checker finds real faults. The independent corpus of Section~\ref{sec:gwapi} replaces my fault model with upstream faults and upstream fault classes, but its faults are conformance tests and spec-derived edits, not a sample of production errors, so it does not give a recall figure for real deployments either.
+All documents are synthetic and use reserved names. Semantics rely on public standards only: TLS version policy~\cite{rfc8446,rfc8996}, certificate service identity~\cite{rfc9525,rfc5280}, HTTP request matching~\cite{rfc9110} and reserved example names~\cite{rfc2606}.
+
+\section{Related Work}
+\textbf{Network verification.} Header space analysis~\cite{kazemian2012} and VeriFlow~\cite{khurshid2013} check forwarding-state invariants. Batfish~\cite{fogel2015} and Minesweeper~\cite{beckett2017} analyse router configurations, and the datacenter validator of Jayaraman et al.~\cite{jayaraman2019} applies solver-based checks at scale. NSTL works one layer up. Its objects are pools, routes, certificates and flow policies, and its checks are syntactic or graph-based.
+
+\textbf{Languages.} Frenetic~\cite{foster2011} and NetKAT~\cite{anderson2014} give network programs compositional semantics. YANG~\cite{rfc7950} describes configuration structure, and service function chaining~\cite{rfc7665} describes ordered service paths. NSTL is neither a forwarding language nor a device data model. It is a document format whose reference semantics are small enough to state on one page.
+
+\textbf{Configuration faults and their taxonomies.} Yin et al.~\cite{yin2011} study configuration errors in commercial and open-source systems, and Xu et al.~\cite{xu2013} infer constraints that configuration values must satisfy. Mahajan et al.~\cite{mahajan2002} measure BGP misconfigurations, Wool~\cite{wool2004} studies firewall rule-base errors, and Gunawi et al.~\cite{gunawi2016} read hundreds of public outage reports. I use this literature only to group my operators by fault kind (Section~\ref{sec:tax}). None of these studies covers the NSTL object types, so no operator is calibrated to a published fault rate.
+
+\textbf{Policy anomalies.} Al-Shaer and Hamed~\cite{alshaer2004,alshaer2005} classify anomalies between firewall rules, including shadowing and conflicting rules. RT001, RT002, PL001 and PL002 apply the same kind of pairwise check to routes and flow policies. I do not claim the classification carries over unchanged, since route matching adds host, path and method dimensions.
+
+\textbf{Infrastructure as code.} Rahman et al.~\cite{rahman2019,rahman2019map} survey the field and catalogue security smells, and Rehearsal~\cite{shambaugh2016} verifies Puppet manifests by modelling the file system. These tools target imperative or resource-based scripts. NSTL targets one declarative document and does not model state changes.
+
+\textbf{Mutation testing and its validity.} Mutation testing~\cite{demillo1978,jia2011,papadakis2019} injects small faults to measure how well a test suite detects them. Its validity rests on the coupling effect~\cite{offutt1992} and on how well mutants stand in for real faults. Andrews et al.~\cite{andrews2005} and Just et al.~\cite{just2014} find that mutants can predict real fault detection for programs, but that some real faults are not coupled to any mutant. I apply mutation to configuration checkers, where no such study exists to my knowledge, so Section~\ref{sec:circ} treats the fault model as a stated assumption.
+
+\textbf{Validators that ship with products.} Many proxies can check a configuration without serving traffic. The \code{-t} switch of nginx checks syntax and tries to open the files the configuration refers to~\cite{nginxswitches}. The \code{-c} switch of HAProxy checks the configuration files and exits before binding~\cite{haproxymgmt}. Envoy's \code{validate} mode validates the configuration and exits without generating network traffic~\cite{envoycli}. The Istio analyzer reports analysis messages over mesh resources, such as conflicting gateways~\cite{istioanalyze}. I did not run any of these tools, and I report no result for them. Each reads its own format, so a fair comparison needs a translation of every NSTL mutant, and the translation would decide what each tool can see. On the independent corpus (Section~\ref{sec:gwapi}) the direction is reversed: the inputs are Gateway API objects~\cite{gatewayapi}, so two tools can read them unchanged. They are the Kubernetes API server's admission validation, which applies the OpenAPI schema and the CEL rules of the CRDs~\cite{k8scrd}, and \code{egctl x translate} from Envoy Gateway~\cite{envoygateway}, an open-source Gateway API implementation that computes route and listener status offline. YANG tools such as pyang and yanglint were not run, because no input in either corpus is YANG~\cite{rfc7950}. On the synthetic benchmark, the baselines stand for classes of checker, not for any named tool. The only off-the-shelf validators I did use are narrower: OpenSSL's host-name verification~\cite{opensslhost} and the NetworkX graph library~\cite{hagberg2008}, as oracles for pieces of the semantics (Section~\ref{sec:indep}).
+
+\section{The NSTL Language}\label{sec:lang}
+\subsection{Core document}
+A core document is JSON or YAML with seven top-level fields: \code{services}, \code{load\_balancers}, \code{certificates}, \code{policies}, \code{default\_policy}, \code{reference\_day} and the version tag. A JSON Schema~\cite{jsonschema2020} fixes structure, types and enumerations. Anything the schema cannot express is left to the rules.
+\begin{itemize}
+\item A \emph{service} has a tier (edge, app, data), listeners (port, protocol, optional TLS settings) and dependencies on other services' ports.
+\item A \emph{load balancer} has listeners with host names and routes, and pools with members, an algorithm, an upstream protocol and a health check. A \emph{route} has a priority, a match on host, path prefix and methods, and an action: forward with pool weights, redirect, or deny.
+\item A \emph{certificate} has subject names, an expiry day and a key. The expiry is compared with an explicit \code{reference\_day}, so verification never reads a clock.
+\item A \emph{policy} rule has a priority, an effect, a source, a destination and a port, with \code{*} as wildcard.
+\end{itemize}
+
+\subsection{Reference semantics}
+Lower priority numbers win. A path prefix matches on segment boundaries, so \code{/a} covers \code{/a/b} but not \code{/ab}. A host pattern with a leading wildcard matches exactly one label~\cite{rfc9525}. Route $A$ \emph{covers} route $B$ when every request that matches $B$ also matches $A$. A policy decision takes the applicable rule with the smallest priority number, and a deny wins when allow and deny tie. Weights only matter for the weighted algorithm. An upstream protocol is compatible with a member listener only when the two are equal, and a health check of type \code{tcp} is compatible with any listener.
+
+These functions live in one module. The verifier and the simulated probe of Section~\ref{sec:bench} both call it. A mistake in the semantics would therefore appear in both and could not show up as a disagreement between them.
+
+\subsection{Template layer}
+A template adds a \code{params} map, \code{\$\{name\}} substitution and a repetition block, \code{\{\$repeat: \{count, var, start\}, \$body\}}, that may appear as a list element. Substituting a whole string keeps the parameter's type, so counts and priorities stay integers. Expansion is total: counts are fixed before expansion, undefined parameters raise an error, and the output carries no template constructs. The bundled example expands to a clean document for every replica count I tried, and expansion time grows linearly with the count.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize}, box/.style={draw, rounded corners=1pt, minimum height=6.5mm, align=center, inner sep=2pt}, ar/.style={-{Latex[length=1.5mm]}}]
+\node[box] (t) at (0,0) {Template\\+ params};
+\node[box] (c) at (1.75,0) {Core\\document};
+\node[box] (s) at (3.75,0.6) {Schema\\check};
+\node[box] (r) at (3.75,-0.6) {Six rule\\families};
+\node[box] (f) at (5.75,0) {Findings\\(rule ids)};
+\node[box] (m) at (3.75,-1.9) {Shared matching and\\precedence functions};
+\node[box] (p) at (6.15,-1.9) {Simulated\\probe};
+\draw[ar] (t) -- node[above]{expand} (c);
+\draw[ar] (c) -- (s);
+\draw[ar] (c) -- (r);
+\draw[ar] (s) -- (f);
+\draw[ar] (r) -- (f);
+\draw[ar] (m) -- (r);
+\draw[ar] (m) -- (p);
+\end{tikzpicture}
+\caption{Verification pipeline. The schema check and the six rule families each read the expanded document, neither gates the other, and their findings are merged. The simulated probe is a baseline, not part of the verifier. It calls the same matching and precedence functions as the rules.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Static Verifier}\label{sec:verifier}
+The verifier validates the schema (family SCH) and runs six rule families over indexes of services, certificates and policies. Table~\ref{tab:rules} lists the \NRules{} rules. Each finding carries a stable identifier, a path and a message. A rule that cannot run on a malformed document produces an ERR finding that never counts as a detection; the benchmark recorded none.
+
+\begin{table*}[t]
+\centering
+\caption{Verifier rules. Identifiers are stable and used for attribution in the benchmark. Rules marked $^\dagger$ are the extension rules that target the missing-rule gap operators (Section~\ref{sec:gap}).}
+\label{tab:rules}
+\footnotesize
+\begin{tabular}{@{}lp{0.86\textwidth}@{}}
+\toprule
+Family & Rules \\
+\midrule
+SCH & SCH001 schema violation. \\
+LB & LB001 empty pool; LB002 undefined member service; LB003 member port not exposed; LB004 weighted pool with all weights zero; LB005 duplicate member; LB006 duplicate name; LB007$^\dagger$ two listeners on one port; LB008$^\dagger$ pool that no route uses. \\
+RT & RT001 shadowed route; RT002 overlapping routes tie with different actions; RT003 undefined pool; RT004 no catch-all route; RT005 redirect loop; RT006 forward weights sum to zero; RT007 redirect to a scheme with no listener; RT008$^\dagger$ route host not served by its listener. \\
+TL & TL001 minimum version below 1.2~\cite{rfc8996}; TL002 certificate does not cover a host name; TL003 certificate expired; TL004 missing TLS settings or certificate; TL005 upstream protocol mismatch; TL006 weak key; TL007 member certificate does not cover the member name under https upstream. \\
+HC & HC001 timeout not shorter than interval; HC002 port not exposed by a member; HC003 protocol incompatible with the member listener; HC004 path missing; HC005 no health check. \\
+DP & DP001 dependency cycle; DP002 undefined target; DP003 dependency on a shallower tier; DP004 policy denies a declared dependency; DP005 target port not exposed. \\
+PL & PL001 allow and deny tie on overlapping scope; PL002 dead rule; PL003 undefined principal; PL004 policy denies a balancer-to-member flow. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Shadowing and tie checks compare routes pairwise inside one listener, which is cheap while listeners hold few routes and quadratic when they do not (Section~\ref{sec:results}). Policy checks use a bucket index keyed on (source, destination, port) with wildcard variants, so a decision or a dead-rule test inspects at most eight buckets. Dependency cycles use an iterative strongly-connected-components pass. Redirect loops are found by following redirects from each redirect route until the walk returns to its start or leaves the redirect set.
+
+\section{Benchmark Design}\label{sec:bench}
+\subsection{Corpus}
+The generator takes a seed and a size and returns a document with edge, app and data services, about one load balancer per twelve services, certificates, pools with all three algorithms, host-specific, path-specific and catch-all routes, an HTTP-to-HTTPS redirect, and one allow rule per declared dependency and per balancer-to-member flow behind a default deny. Host names use \code{example.test} and \code{svc.local}; no addresses appear. I generated \NBases{} base documents (seeds 1000 to 1049, sizes 12, 20, 30, 45 and 60 services, ten each). All verified clean under the verifier and under every baseline.
+
+\subsection{Operators}
+Each fault operator applies one change at a randomly chosen applicable site and records the site. The \NFaultOps{} fault operators fall into six classes: load balancing (LB, 5 operators), routing (RT, 6), TLS (TL, 7), health checks (HC, 5), dependencies (DP, 4) and policy (PL, 5). Each lists the rule identifiers that count as a correct attribution. For example, \code{RT-SHADOW} adds a broader, higher-precedence route in front of an existing one and expects RT001, and \code{PL-REMOVE-LB-ALLOW} deletes the allow rule for one balancer-to-member flow and expects PL004. One operator, \code{HC-ZERO-THRESHOLD}, produces a schema violation and expects SCH001.
+
+The dependency operators need care. \code{DP-CYCLE} and \code{DP-TIER-INVERSION} add a dependency, and \code{DP-BAD-PORT} changes a dependency's port. If the matching allow rule is not added or changed too, the access policy denies the new flow, and any checker that tests dependencies against the policy reports the fault for the wrong reason. These operators therefore add or update the allow rule, so that the only fault left is the cycle, the tier inversion or the closed port.
+
+\NBenignOps{} benign operators rename a service consistently, shuffle every list, rescale priorities, raise TLS versions and weights, or add an isolated service. \NGapOps{} gap operators inject faults that the 35 core rules have no rule for. I split them by what a rule would need. Three are \emph{missing-rule} gaps, where the document alone shows the fault: two listeners on one port (\code{GP-DUP-LISTENER-PORT}), a route whose host its listener does not serve (\code{GP-DEAD-HOST-ROUTE}), and a pool that no route uses (\code{GP-ORPHAN-POOL}). Two are \emph{unspecified-intent} gaps, where the document is valid under any reading unless the author's intent is known: an allow-everything rule at lowest precedence (\code{GP-OVERPERMISSIVE}) and a route swapped to another valid pool (\code{GP-WRONG-BACKEND}). Gap results are never pooled with the fault results.
+
+Every base gets each operator twice with different seeds, which gives \NSingleRaw{} single-fault mutants, \NBenignRaw{} benign mutants, \NGapRaw{} gap mutants, and \NPair{} two-fault mutants built from operators of different classes (12 per base). Different seeds can produce the same document, for example when an operator has few applicable sites. I hash every document and keep the first of each kind, which leaves \NSingle{} single-fault, \NBenign{} benign and \NGap{} gap documents, and the same \NPair{} pairs. All counts below are of these distinct documents. The effective number of fault mutants per operator ranges from \MinApplied{} to \MaxApplied{}.
+
+\subsection{Fault taxonomy}\label{sec:tax}
+Every fault and gap operator carries one of seven fault kinds, listed with literature anchors in \code{data/operator\_taxonomy.csv}. The kinds are \emph{invalid value} (a value that is illegal alone or in combination with its siblings), \emph{dangling reference} (a name that resolves to nothing), \emph{cross-object inconsistency} (two legal values that disagree, such as a health-check port the member does not expose), \emph{precedence conflict} (rules whose order or overlap changes the outcome), \emph{missing requirement} (something required is absent), \emph{security weakening} and \emph{intent mismatch} (valid, but not what the author meant). The first four follow the distinction between illegal values and values that conflict with other settings or the environment in the configuration-error studies~\cite{yin2011,xu2013}. Precedence conflicts follow the shadowing and conflict classes of firewall policy analysis~\cite{alshaer2004,alshaer2005}. Security weakening follows the weak-cryptography and missing-TLS smells of Rahman et al.~\cite{rahman2019}, and missing and overly permissive rules follow Wool~\cite{wool2004}. The grouping is my judgement. \NTaxNoAnchor{} of \NTaxOps{} operators have no published anchor and are marked as such in the file. The anchors show that each kind is a recognised kind of configuration fault. They do not give the fault a frequency, and I did not weight operators by one.
+
+\subsection{Baselines}
+\begin{itemize}
+\item \textbf{Schema only}: the JSON Schema used by the verifier.
+\item \textbf{Local lint}: checks that look at one object at a time, such as expiry, key size, TLS version, an empty pool, zero weights and a health-check timeout. It never resolves a name.
+\item \textbf{Reference check}: the schema plus resolution of every name and port reference, with no reasoning about precedence, coverage, graphs or policy decisions.
+\item \textbf{Simulated probe}: sends one synthetic request per route and per dependency through a model of the declared network. It checks the TLS handshake, which route answers, whether a pool has a healthy, permitted, protocol-compatible member, redirect loops and dependency reachability. A request that reaches a different action than the route under probe counts as a failure, so shadowing is visible. It cannot see problems that do not change the outcome of a probe.
+\end{itemize}
+The simulated probe is not a traffic test. It never touches a network, and it uses the same semantics module as the verifier. It is a second checking strategy over one set of semantics, so it cannot catch an error in those semantics, and its agreement with the verifier is not independent evidence. A document is flagged when a checker returns at least one finding.
+
+\subsection{Reporting and statistics}
+I report counts and rates per operator, per class and per fault kind, and say how many operators a checker detects in all, in some and in none of their mutants. The comparison with the verifier is a table of discordant counts. Two kinds of uncertainty are reported for the baselines, and they answer different questions.
+\begin{itemize}
+\item \emph{Over bases.} Mutants of one base share a document, so I resample the \NBases{} bases with replacement (\BootB{} draws, fixed seed) and carry every mutant of a drawn base with it. The percentile interval shows how much a pooled rate moves with the generated documents, holding the operators fixed.
+\item \emph{Over operators.} The operator-mean rate depends on which operators I wrote. I resample the \NFaultOps{} operators with replacement and recompute the mean. This interval is wide, and it is the one that matters for a claim about checker classes. It treats my operators as a sample from a population of possible operators, which they are not, so it measures sensitivity to the operator set and nothing more.
+\end{itemize}
+No interval is computed for the verifier, whose rate is fixed by construction. I give no $p$-values. The random seeds are fixed in the scripts.
+
+\subsection{Which results are circular}\label{sec:circ}
+Rules, operators, expected rule identifiers, the baselines and the shared semantics module all have one author, so some results cannot be evidence of anything but mutual agreement. Table~\ref{tab:evidence} lists each result with the evidence behind it. A result marked circular depends only on choices I made together, and an independent check is one whose reference does not share code or definitions with mine.
+
+\begin{table}[t]
+\centering
+\caption{Evidence behind each result. ``Independent'' means a reference with no shared code or author.}
+\label{tab:evidence}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.35\columnwidth}p{0.6\columnwidth}@{}}
+\toprule
+Result & Status \\
+\midrule
+Verifier flags all fault mutants & Circular: rules, operators and expected identifiers written together. \\
+Baseline rates & Depend on my operators and my baseline code. Differences between baselines are real for this fault set only. \\
+Probe agrees with the verifier on semantics & Circular: both call one module. \\
+Semantics: matching, precedence, policy, host names & Independent oracles, Section~\ref{sec:indep}. \\
+RT001, DP001, DP004, PL004 & Independent oracles on the whole corpus, Section~\ref{sec:indep}. \\
+Other rules & Unit tests only. \\
+Fault realism & Taxonomy anchors only. No real faults, no frequencies. \\
+Gap analysis & Limited to gaps I thought to test. \\
+Gateway API upstream faults & Independent: faults and labels by the Gateway API project. Translation and reason-to-rule map are mine. \\
+Gateway API mutants & Fault classes from upstream reasons and CRD rules. Operators, translation and map are mine. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}\label{sec:results}
+\subsection{Detection}
+Table~\ref{tab:overall} gives single-fault results. The verifier flagged all \NSingle{} distinct mutants, and its findings included the expected rule for \AttrK{} of \AttrN{}. Because every operator was written with its rule in view, this checks that rules and operators agree. It holds by construction and is not a recall estimate.
+
+The simulated probe flagged \ProbeRate\% of the mutants (\ProbeMacro\% averaged over operators). Table~\ref{tab:ci} and Fig.~\ref{fig:ci} give the intervals. Over bases the probe's pooled rate stays within \ProbeBaseLo--\ProbeBaseHi\%, and the pooled rate of single bases ranges from \ProbeBaseMin\% to \ProbeBaseMax\% (standard deviation \ProbeBaseSd{} points). Over operators the interval is far wider, because a checker either sees an operator or does not. The probe leads local lint by \ProbeLintGapLo--\ProbeLintGapHi{} points and the reference check by \ProbeRefGapLo--\ProbeRefGapHi{} points in operator-mean detection when resampling operators, so the order of the probe against the other two does not depend on which operators I wrote. Lint and the reference check are not separable (difference \RefLintGapLo{} to \RefLintGapHi{} points). It detected all mutants of \ProbeOpsAll{} operators, some of \ProbeOpsSome{}, and none of \ProbeOpsNone{}. The operators it missed completely include weak TLS versions and keys, missing health checks, health-check timeouts, duplicate members, same-priority route ties, dependency cycles and tier inversions. It found part of the pool, policy and missing-TLS operators, because one healthy member is enough for a probe to pass. Local lint detected all mutants of \LintOpsAll{} operators and the reference check of \RefOpsAll{}, and they overlap little. Schema validation detected one operator completely. Table~\ref{tab:class} gives the class view and Fig.~\ref{fig:ops} the per-operator view.
+
+Table~\ref{tab:disc} compares each baseline with the verifier on the same mutants. No baseline flagged a mutant that the verifier missed, so the discordant counts run one way. That follows from the verifier detecting everything, and it tells us about the baselines only: they miss whole operators, not scattered mutants. Averaging over operators removes the dependence on how many mutants each operator produced, and Table~\ref{tab:class} uses that average.
+
+\begin{table}[t]
+\centering
+\caption{Single-fault mutants (distinct documents): detection, operators detected in all, some and none of their mutants, false alarms on clean and benign documents, and median time per document.}
+\label{tab:overall}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_overall.tex}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Detection by class: percent averaged over the operators of the class, with the number of operators detected in all their mutants in brackets.}
+\label{tab:class}
+\footnotesize
+\resizebox{\columnwidth}{!}{\input{generated/tab_class.tex}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Baseline detection of single-fault mutants with 95\% percentile bootstrap intervals, resampling bases (pooled rate) and operators (operator mean). Intervals over operators measure sensitivity to the operator set only.}
+\label{tab:ci}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_ci.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_overall_ci.pdf}
+\caption{Detection by baseline with 95\% bootstrap intervals. Filled markers show the pooled rate with an interval over bases, open markers the operator mean with an interval over operators.}
+\label{fig:ci}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_operators.pdf}
+\caption{Share of mutants detected, per operator and checker, in percent of the distinct mutants of that operator.}
+\label{fig:ops}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Comparison with the verifier on the same \NSingle{} mutants. ``Verifier only'' counts mutants the verifier flagged and the baseline did not. The last column counts operators for which the baseline's rate is lower.}
+\label{tab:disc}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_discordant.tex}}
+\end{table}
+
+\subsection{Detection by fault kind}
+Table~\ref{tab:kind} and Fig.~\ref{fig:kind} regroup the operators by the fault kinds of Section~\ref{sec:tax}. The checkers differ by kind more than by class. Local lint finds every security-weakening operator, because those are single-value checks, and none of the cross-object inconsistencies or precedence conflicts. The reference check finds every dangling reference and nothing about precedence. The probe finds most dangling references and inconsistencies that change a probe's outcome, but only \ProbeSecWeak\% of security weakenings, since a weak TLS version does not stop a request. A checker built for one kind will look strong on a benchmark rich in that kind. The kind counts (Table~\ref{tab:kind}) are the number of operators, which reflects what I chose to write and not how common each kind is in practice.
+
+\begin{table}[t]
+\centering
+\caption{Operator-mean detection (\%) by fault kind. ``Ops'' is the number of fault operators of that kind. Gap operators are excluded.}
+\label{tab:kind}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_taxonomy.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_by_kind.pdf}
+\caption{Operator-mean detection by fault kind. Numbers in brackets are operators per kind.}
+\label{fig:kind}
+\end{figure}
+
+\subsection{Independent checks of the semantics and four rules}\label{sec:indep}
+The verifier and the probe share one semantics module, so their agreement says nothing about whether that module is right. I compared it, and four rules, with references that share no code with it (\code{src/nstl/oracle.py}, \code{scripts/independent\_validation.py}). Table~\ref{tab:indep} lists the comparisons.
+\begin{itemize}
+\item \emph{Match algebra.} For \IvPairs{} random pairs of route matches I compared the closed-form covers and intersects functions with set inclusion and intersection over an enumerated universe of concrete requests that contains a witness for every pattern.
+\item \emph{Policy decisions.} The bucket index against a linear scan of all rules, on \IvPolicy{} random policies.
+\item \emph{Host names.} The wildcard matcher against OpenSSL~\IvOpenSSL{} host-name verification~\cite{opensslhost}, by an in-memory TLS handshake against certificates whose only subject alternative name is the pattern, on \IvSSL{} pattern and host pairs.
+\item \emph{Corpus.} On \IvDocs{} distinct benchmark documents, DP001 against cycle detection in NetworkX~\cite{hagberg2008}, RT001 against brute-force dead-route detection over \IvListeners{} listeners, and DP004 and PL004 against flows denied by a linear-scan policy.
+\end{itemize}
+The first run of the host-name comparison found two disagreements out of 50. The semantics compared host names case-sensitively, and OpenSSL does not. DNS names are case-insensitive, so this was a defect in my semantics, not in the oracle. I fixed the matching functions and added a test. Every generated host name is lower case, so no benchmark result changed. After the fix all comparisons agree. The brute-force RT001 oracle also considers union shadowing, where several routes together hide another, and found none in the corpus, so this check says nothing about how RT001 behaves on such documents.
+
+These checks cover the semantics and four rules on this corpus. They do not touch the fault model. An oracle that agrees with the verifier on a mutant does not show that the mutant is a realistic fault.
+
+\begin{table}[t]
+\centering
+\caption{Agreement of the shared semantics and four rules with independent references. Disagreements are counted after the case-sensitivity fix.}
+\label{tab:indep}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_indep.tex}}
+\end{table}
+
+\subsection{Interactions}
+On the \NPair{} two-fault mutants the verifier flagged \PairVerDet{} and found an expected rule for both injected faults in \PairVerBoth{}. I replayed the \PairMiss{} others. In \PairMoot{} of them (\code{PL-REMOVE-LB-ALLOW} followed by \code{LB-DANGLING-MEMBER}), the second operator renamed the very member whose allow rule the first had removed. PL004 is raised per pool member, so once the member is gone there is no flow left to deny, and the document holds one fault, not two. In \PairAbsent{} case (\code{TL-UPSTREAM-MISMATCH} followed by \code{HC-PROTO-MISMATCH}), the second operator sets the check protocol opposite to the upstream protocol it finds, which the first operator had already flipped, so the check matches the members again and the second fault is absent. In \PairEmpty{} case (\code{HC-BAD-PORT} followed by \code{LB-EMPTY-POOL}), both faults are present. HC002 compares the check with the pool's members, and an empty pool has none, so the bad port stays invisible until members are added. That last case is a real blind spot caused by an emptiness precondition. The other three are labelling errors of operator composition. I kept all four. The baselines flagged \PairProbe\% (probe), \PairLint\% (lint), \PairRef\% (reference) and \PairSch\% (schema) of the pairs.
+
+\subsection{False alarms}
+No checker flagged any of the \FPN{} distinct clean and benign documents (\FPK{} alarms from the verifier, \FPKAll{} from all checkers combined). With documents this regular, that shows the rules do not misfire on the generator's idioms. It does not show they will be quiet on production files.
+
+\subsection{Gap analysis}\label{sec:gap}
+Table~\ref{tab:gap} shows each gap operator against the 35 core rules, the full set of \NRules{}, and the baselines. No checker detected any of the \NGap{} gap mutants before the extension rules, the verifier included.
+
+The three missing-rule operators needed only a structural check on the document: a port used twice by one balancer (LB007), a route host that no hostname of its listener serves (RT008), and a pool that no route forwards to (LB008). I wrote those rules, and the verifier now flags all \GapMRExt{} of the \GapMRN{} such mutants. That is again by construction. It shows these gaps were cheap to close and says nothing about gaps I have not thought of. LB008 treats an unused pool as a finding, which a team that keeps a spare pool may not want.
+
+The two unspecified-intent operators stay open. An allow-everything rule is legal and may be intended in a test environment, and a route that sends traffic to a different but valid pool is a mistake only if one knows which pool was meant. The verifier flagged \GapUIExt{} of the \GapUIN{} such mutants, and only as a side effect: for \code{GP-WRONG-BACKEND} the swap sometimes leaves the old pool unused, which LB008 reports. That finding points at the wrong thing. Catching these faults needs the author to state intent, for example as expected route-to-pool assertions or a statement that a wildcard allow is deliberate.
+
+\begin{table}[t]
+\centering
+\caption{Gap mutants flagged, per operator and checker. ``35 rules'' is the core set and ``38 rules'' the full set.}
+\label{tab:gap}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_gap.tex}}
+\end{table}
+
+\subsection{Ablation}
+Removing one rule family at a time (Fig.~\ref{fig:ablation}, Table~\ref{tab:ablation}) shows how little the families overlap. Removing LB, RT, TL or DP leaves its class essentially undetected. Removing HC leaves \AblHcRate\% of HC mutants flagged, all from the schema operator, and removing PL leaves \AblPlRate\% of PL mutants flagged, because several policy faults also surface as dependency findings. \CrossFam{} mutants triggered a finding outside their own family, which is why attribution is reported by rule identifier and not by the presence of any finding.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig_ablation.pdf}
+\caption{Detection of each fault class when one verifier family is removed.}
+\label{fig:ablation}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Overall single-fault detection when one family is removed.}
+\label{tab:ablation}
+\footnotesize
+\input{generated/tab_ablation.tex}
+\end{table}
+
+\subsection{Rules the benchmark does not test}
+\NRulesNoOperator{} rules have no fault operator: \RulesNoOperator. No result in this paper says whether they work on generated documents. They do have unit tests with one trigger per rule, and the test suite fails if a rule lacks one. LB007, LB008 and RT008 are targeted only by gap operators. The remaining \NRulesFaultTargeted{} rule identifiers are each the expected attribution of at least one fault operator.
+
+\subsection{Scaling}
+I timed each checker on documents of 10 to 1600 services (three seeds, median of five repeats each) on one machine, so absolute numbers are approximate. In these documents the routes grow with the services, at about 0.4 to 0.5 routes per service, so route density is roughly constant. Fig.~\ref{fig:scale} and Table~\ref{tab:scale} show the result. The semantic rules took \BigSemMs{}\,ms at \BigN{} services, with a log-log slope of \SlopeSem{} over all sizes and \SlopeSemTail{} over the four largest. Complete verification took \BigVerMs{}\,ms (slope \SlopeVer{}), almost all of it JSON Schema validation (\BigSchemaMs{}\,ms alone). The simulated probe took \BigProbeMs{}\,ms. The median time per benchmark document, which has at most 60 services, is \CorpusVerMs{}\,ms for the verifier.
+
+That linearity holds only at fixed route density. To test the other axis I kept the services at 12 and grew the routes on one listener from about 20 to about \DensBigN{}. Table~\ref{tab:density} and Fig.~\ref{fig:density} show that the semantic rules and the simulated probe are close to quadratic in routes (slopes \DensSlopeSem{} and \DensSlopeProbe{} over all sizes, \DensSlopeSemTail{} and \DensSlopeProbeTail{} over the largest), taking \DensSemMs{} and \DensProbeMs{}\,ms at the largest size. The cause is the pairwise shadowing check and the probe's route lookup for every route. Schema validation (slope \DensSlopeSchema{}) and local lint (\DensSlopeLint{}) stay roughly linear. I therefore claim linear time in services for documents with a bounded number of routes per listener, and no more.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_scaling.pdf}
+\caption{Time per document against services on log axes, with about 0.4 to 0.5 routes per service. Bands show the minimum and maximum over three seeds.}
+\label{fig:scale}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Median time per document in milliseconds against services. ``No schema'' is the verifier without the SCH family.}
+\label{tab:scale}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_scaling.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_density.pdf}
+\caption{Time per document against routes in the document, with 12 services. Bands show the minimum and maximum over three seeds.}
+\label{fig:density}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Median time per document in milliseconds against routes in the document, with 12 services.}
+\label{tab:density}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_density.tex}}
+\end{table}
+
+\section{Independent Evaluation on Gateway API Manifests}\label{sec:gwapi}
+The synthetic benchmark cannot say how the verifier does on faults I did not write. This section replaces my fault model with one taken from a public specification. Gateway API~\cite{gatewayapi} is the Kubernetes interface for HTTP routing. Its objects cover the load-balancing, routing and TLS part of NSTL, and the project ships conformance manifests together with Go tests that say which objects must be rejected and why. Details, including every translation rule, are in \code{docs/gateway\_translation.md}.
+
+\subsection{Corpus and provenance}
+I vendored \IndUpFiles{} files of the v1.2.1 release (Apache-2.0) with their SHA-256 digests: the base manifests (4 Gateways, 12 Services), the \code{httproute-*} and \code{gateway-*} test manifests and their Go tests, the condition-reason definitions and the standard CRDs. Five tests that exercise the data plane or change objects during the test were excluded. The conformance suite creates four TLS Secrets at run time. I rebuild them the same way, with the same host names, key size and lifetime, at evaluation time and never store them. The corpus has three parts.
+\begin{itemize}
+\item \emph{Upstream faults.} \IndUpNeg{} negative tests contain \IndUpFaults{} objects that a Go test requires to carry a failure condition, for example \code{ResolvedRefs=False} with reason \code{BackendNotFound}. Fault and label are the Gateway API project's.
+\item \emph{Upstream valid objects.} The 4 base Gateways and the Gateways and HTTPRoutes of the \IndUpPos{} positive tests, plus 7 objects that negative tests assert to be accepted.
+\item \emph{Spec-derived mutants.} \IndOps{} operators, each tied to one upstream statement of invalidity: \IndOpsStatus{} to a route or listener condition reason or a field requirement, and \IndOpsAdm{} to an OpenAPI or CEL constraint in the CRDs. I enumerated them from those files, not from Table~\ref{tab:rules}, and the generator does not import the verifier. Applied to the \IndUpPos{} positive tests at up to two sites each they give \IndMutants{} distinct fault mutants and \IndBenign{} benign ones (reordered rules or documents, a renamed route, an unused Service). \IndDupDropped{} duplicates were removed by document hash.
+\end{itemize}
+The case table, the labels, the reason-to-rule map, the masked rules, the translator and the operators were hashed into a freeze record before the verifier ran on any translated case. The evaluation script refuses to run when any of them differs. Five scoring decisions were made after the first run and are listed in \code{data/independent/DEVIATIONS.md}. The most consequential one: \IndLabelsDropped{} benign labels named a route that the rename operator had renamed, and they are skipped.
+
+\subsection{Translation, checkers and scoring}
+The translator resolves references and copies values. A parentRef selects listeners by section name and port, a backendRef names a Service, and a certificateRef names a TLS Secret whose certificate is parsed for its names, expiry and key. Host names are copied, and the Gateway API wildcard rule decides where a route attaches. Constructs NSTL cannot express are dropped and logged: exact, regular-expression, header and query matches, TLS, TCP and UDP listeners, namespaces and reference grants. A route whose parentRef selects no listener cannot be placed at all, and the translator records that itself. The health-check rules, RT004 and TL001 are masked, because Gateway API has no health checks or minimum TLS version and answers 404 when nothing matches. A detection is marked translator-dependent when a translator decision about the detected object, such as a backend of a non-Service kind or a host-name fallback, determined what NSTL saw.
+
+Eight checkers read the same cases: the full and core verifier; the verifier split into SCH001 (schema validation of the translated document) and all other rules (cross-resource checks); the translator's own failure to place a route; a server-side dry run against kube-apiserver \IndKube{} with etcd \IndEtcd{} and the v1.2.1 CRDs, which applies OpenAPI and \IndCel{} CEL rules and nothing else~\cite{k8scrd}; admission followed by the verifier; and \code{egctl x translate} from Envoy Gateway \IndEgctl{}~\cite{envoygateway}, scored on \code{Accepted=False}, \code{ResolvedRefs=False} and \code{Conflicted=True}. The unit is one labelled object. On a mutant, a checker gets credit only for a finding that the same object did not already have in the clean parent. For the verifier, ``matched'' means a new finding from a rule listed for the label's reason. \code{egctl} reads no Secret or ReferenceGrant from its input (its v1.2.1 loader has no case for either kind), so its certificate and reference-grant results are not evaluable, and when it rejects a whole input in local validation, only the object it names is scored.
+
+\subsection{Results}
+Table~\ref{tab:indsum} summarises the checkers, Table~\ref{tab:indup} the upstream faults and Table~\ref{tab:indops} the operators.
+
+\begin{table*}[t]
+\centering
+\caption{Independent Gateway API corpus. ``Upstream faults'': objects of the conformance negative tests flagged (egctl: of those it can evaluate). ``Mutants'': share of the \IndMutants{} spec-derived fault mutants flagged, with a 95\% percentile interval resampling the \IndUpPos{} parent cases; then the share among admission-layer and status-layer operators, and the share where the finding matches the reason. ``False alarms'': flagged objects among the \IndValid{} valid ones.}
+\label{tab:indsum}
+\footnotesize
+\input{generated/tab_ind_summary.tex}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Upstream faults by the reason the Gateway API conformance test requires. ``n/e'': not evaluable, because egctl does not read Secrets or ReferenceGrants.}
+\label{tab:indup}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_ind_upstream.tex}}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Spec-derived operators: percent of distinct mutants flagged by each checker, with the NSTL rules the frozen map accepts for the operator's reason. ``Layer'' is where Gateway API states the fault: CRD validation (admission) or a status condition a controller reports. Operator names drop the \code{GW-} prefix.}
+\label{tab:indops}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\input{generated/tab_ind_operators.tex}}
+\end{table*}
+
+\textbf{Upstream faults.} The verifier flags \IndUpNstl{} of the \IndUpFaults{} faults, each with a rule the map accepts: the four invalid certificate references (TL004), the missing and wrong-kind backends (LB002), the route whose host names do not meet its listener's (RT008) and the two objects that fail with any reason. For \IndUpNstlDepRel{} of the \IndUpNstl{} the translator made the deciding call, for example that a backendRef of an unknown kind names no service, so they credit the translator as much as the rules. The other twelve fall into three groups the verifier cannot see: three routes whose parentRef matches no listener, which only the translator notices; four restrictions on route kinds and namespaces; and five reference-grant failures. Admission accepts all \IndUpFaults{}, which is what the conformance tests expect, since these faults are reported as status. \code{egctl} flags \IndUpEg{} of the \IndUpEgN{} it can evaluate.
+
+\textbf{Schema validation and cross-resource checks are different jobs.} Admission flags every admission-layer mutant (\IndAdmAdm\%) and \IndStatAdm\% of the status-layer ones. The verifier's schema check overlaps with admission only where both constrain the same value, such as ports, host names, paths, missing backend ports and weights (\IndAdmSch\% of admission-layer mutants). It never flags a status-layer mutant. The cross-resource rules flag \IndStatSem\% of status-layer mutants. They catch dangling backends, unusable certificates, protocol mismatches, host names that miss their listener and listener port clashes, and they miss \IndStatOpsNoneNstl{} of the \IndStatOps{} status-layer operators completely: missing reference grants, disallowed route kinds and namespaces, invalid route kinds and both parentRef mismatches. Run after admission, the verifier lifts the share of flagged mutants from \IndMutAdm\% to \IndMutComb\%. \code{egctl}, which implements the whole specification, flags \IndMutEg\% of the \IndMutEgN{} mutants it can evaluate. It raises no condition for the unsupported application protocol or for the four HTTPS listeners whose TLS settings were removed.
+
+\textbf{False alarms.} On the \IndValid{} valid objects admission raises none, the core verifier \IndFANstlCore{} and the full verifier \IndFANstl. Every one of them comes from a point where NSTL's semantics are stricter than Gateway API's. \IndFALBSeven{} come from LB007, an extension rule written for the synthetic gap analysis that forbids two listeners on one port, while Gateway API lets listeners share a port when their host names differ. \IndFARTSeven{} come from RT007, because a Gateway API redirect may name a scheme for which its own Gateway has no listener. \IndFARTEight{} come from RT008 on a route whose host has two labels in front of a listener wildcard, which Gateway API matches and NSTL, following one-label wildcard matching, does not. \code{egctl} raises \IndFAEg{}: three \code{NoReadyListeners} results on HTTPS listeners whose Secrets it cannot load, and two \code{NotAllowedByListeners} results on routes the conformance tests expect to attach. On the synthetic benchmark LB007 was a gap closed by construction; here the same rule is the main source of false alarms. That is the kind of result only an independent corpus can produce.
+
+\textbf{Rule coverage and translator dependence.} Of the \NRules{} rules, \IndRulesMasked{} are masked, \IndRulesFired{} fire anywhere in the corpus and \IndRulesNever{} never fire, among them all dependency and policy rules, since Gateway API has neither. Of the \IndMutNstlFlagN{} mutants the verifier flags, \IndMutDepRel{} rest on a translator decision about the flagged object (\IndMutDep{} under the broader frozen marker, which also counts the host names a listener without one inherits from its routes). On 42 of the 52 \code{BACKEND-PORT-MISSING} mutants, whose pool members lack a port, three rule families stop with a runtime error (ERR001). The schema check still reports the fault.
+
+\textbf{What this shows.} The faults and labels in this corpus come from the Gateway API project, and the classes of the mutants come from its specification. The verifier does not cover that specification. It finds dangling references and inconsistencies between objects that admission validation cannot see, and it is blind to everything that rests on namespaces, reference grants or route kinds, which NSTL does not model. It still depends on a translator I wrote, on a reason-to-rule map I wrote, and on operators I implemented. The upstream faults number only \IndUpFaults{}, so per-reason results there are anecdotes, not rates.
+
+\section{Threats to Validity and Limitations}\label{sec:threats}
+\textbf{The verifier result is a consistency check.} I wrote the rules, the operators and the expected rule identifiers together, and I wrote the three extension rules after seeing which gap faults went undetected. The \VerRate\% on my own fault model shows that the implementation does what I intended on these inputs. It does not estimate recall on faults I did not think of.
+
+\textbf{Shared semantics.} The simulated probe and the verifier call the same matching and policy functions. A wrong precedence rule would be wrong in both. The independent checks of Section~\ref{sec:indep} reduce this risk for matching, policy decisions, host names and four rules. They do not cover health-check compatibility, redirect semantics, TLS version policy or certificate expiry.
+
+\textbf{Translation decides what NSTL sees.} On the Gateway API corpus a translator I wrote picks the NSTL counterpart of each object, drops constructs NSTL cannot express and fills fields Gateway API lacks. A different translator could raise or lower every verifier number in Section~\ref{sec:gwapi}. I froze it before the evaluation, logged each place where it decided something, and report detections that depend on such a decision separately. The reason-to-rule map that defines a matched detection is also mine, and it was frozen with the corpus.
+
+\textbf{Single author, single fault model.} All operators, expected rule identifiers and baselines are mine. The taxonomy anchors show that each fault kind is a known one, not that the operators reproduce real faults, and I weighted nothing by real frequencies. Section~\ref{sec:gwapi} adds \IndUpFaults{} faults written and labelled by the Gateway API project, and \IndMutants{} mutants whose fault classes come from upstream reasons and validation rules. The operators that apply those classes, the translator and the reason-to-rule map are still mine. Mutants written by independent authors in NSTL itself would test the synthetic benchmark directly. I have not done that.
+
+\textbf{Synthetic documents.} The generator produces tidy, acyclic, uniformly named documents. Production configurations have history, partial migrations and exceptions that I did not model, and the rules may raise false alarms on them that this corpus cannot show.
+
+\textbf{Labels by construction.} A mutant is faulty because an operator injected a fault, not because an oracle observed a failure. The pair results show that this goes wrong in some compositions.
+
+\textbf{Baseline strength.} The baselines are my implementations. A different linter, or a probe that exercises every member and every host, would score higher. I did not run nginx, HAProxy, Envoy or the Istio analyzer, since their use needs translation of the mutants into each tool's format. On the Gateway API corpus I ran the Kubernetes API server (\IndKube) and Envoy Gateway's \code{egctl} (\IndEgctl). The latter cannot read Secrets or ReferenceGrants from its input file, so its certificate and reference-grant results are excluded, and it is one implementation, not the specification.
+
+\textbf{Statistics.} Intervals over bases reflect only the variation of one generator. Intervals over operators treat my operator list as a sample, which it is not. Neither supports a claim about real configurations.
+
+\textbf{Operator mix and duplicates.} Pooled rates depend on how many distinct mutants each operator yields, which differs because duplicates were removed. I give operator-averaged rates next to pooled ones for that reason.
+
+\textbf{Semantics.} The reference semantics do not capture connection draining, retries, stateful health checking, or certificate chains and revocation.
+
+\textbf{Environment.} Timings come from one machine with a pure-Python verifier and say nothing about production-grade implementations.
+
+\section{Conclusion}
+A single declarative document makes cross-file consistency checkable without sending traffic. On a synthetic mutation benchmark the verifier flags every fault its rules were written for, which is true by construction. What the benchmark adds is the comparison by operator, where a simulated probe detects every mutant of \ProbeOpsAll{} of \NFaultOps{} operators and none of \ProbeOpsNone{}, and the gap analysis, where three of five gaps closed with a structural rule and two need stated intent. On public Gateway API conformance manifests, where neither the faults nor their classes were mine, the verifier catches \IndUpNstl{} of \IndUpFaults{} upstream faults and \IndMutNstl\% of spec-derived mutants, is blind to every fault that needs namespaces, reference grants or route kinds, and raises false alarms where NSTL's semantics are stricter than Gateway API's. Admission validation and the verifier overlap little, and together they flag \IndMutComb\%. The next steps are to let independent authors write NSTL operators, to align the listener-port, wildcard and redirect rules with the Gateway API semantics they misjudge, and to apply the rules to real, anonymized configurations. Independent oracles already agree with the shared semantics on the corpus, after the one defect they exposed was fixed. The code, schema, generator, operators, raw per-mutant results and a reproduction script are in the repository that accompanies this paper.
+
+\section*{Acknowledgment}
+Disclosure of AI use. I used Kiro, an AI coding assistant, for three tasks: drafting and debugging code and tests (the verifier, baselines, operators, oracle module, analysis and report scripts), formatting the \LaTeX{} source and figures, and suggesting edits to the prose of this manuscript, which I rewrote and approved. Kiro is not an author. The research question and the decision to keep or discard each change are mine. I ran every experiment, checked each reported number against the raw result files, and take responsibility for the text and conclusions.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

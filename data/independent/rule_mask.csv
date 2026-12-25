@@ -1,0 +1,8 @@
+rule,why_not_counted
+HC001,Gateway API v1.2.1 standard channel has no health-check field
+HC002,Gateway API v1.2.1 standard channel has no health-check field
+HC003,Gateway API v1.2.1 standard channel has no health-check field
+HC004,Gateway API v1.2.1 standard channel has no health-check field
+HC005,Gateway API v1.2.1 standard channel has no health-check field; the rule would fire on every pool
+RT004,Gateway API returns 404 when no rule matches (httproute_types.go); a catch-all route is not required
+TL001,the standard channel has no minimum TLS version field; the translator writes 1.2

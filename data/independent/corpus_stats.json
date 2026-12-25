@@ -1,0 +1,61 @@
+{
+ "by_source": {
+  "benign-mutant": 135,
+  "spec-mutant": 788,
+  "upstream-base": 1,
+  "upstream-negative": 16,
+  "upstream-positive": 36
+ },
+ "cases": 976,
+ "duplicates_dropped": 15,
+ "excluded_tests": {
+  "gateway-infrastructure": "tests infrastructure labels and annotations, not routing configuration",
+  "gateway-modify-listeners": "changes the object during the test",
+  "gateway-observed-generation-bump": "changes the object during the test",
+  "gateway-static-addresses": "tests address assignment by the data plane",
+  "httproute-observed-generation-bump": "changes the object during the test"
+ },
+ "labels": 1096,
+ "labels_by_expected": {
+  "invalid": 809,
+  "valid": 287
+ },
+ "labels_by_source": {
+  "benign-operator": 220,
+  "spec-derived-operator": 788,
+  "upstream-positive-test": 56,
+  "upstream-suite-setup": 4,
+  "upstream-test-assertion": 28
+ },
+ "mutants_by_op": {
+  "BN-ADD-UNUSED-SERVICE": 36,
+  "BN-RENAME-ROUTE": 41,
+  "BN-REVERSE-DOCUMENTS": 36,
+  "BN-REVERSE-RULES": 22,
+  "GW-BACKEND-INVALID-KIND": 52,
+  "GW-BACKEND-NOT-FOUND": 52,
+  "GW-BACKEND-PORT-MISSING": 52,
+  "GW-BACKEND-REF-NOT-PERMITTED": 52,
+  "GW-BACKEND-UNSUPPORTED-PROTOCOL": 41,
+  "GW-BACKEND-WEIGHT-OUT-OF-RANGE": 52,
+  "GW-CERT-REF-MISSING": 4,
+  "GW-CERT-REF-WRONG-KIND": 4,
+  "GW-HOSTNAME-NO-INTERSECTION": 9,
+  "GW-HTTPS-WITHOUT-TLS": 4,
+  "GW-LISTENER-COMBINATION-DUPLICATE": 41,
+  "GW-LISTENER-HOSTNAME-INVALID": 10,
+  "GW-LISTENER-INVALID-ROUTE-KIND": 41,
+  "GW-LISTENER-NAME-DUPLICATE": 41,
+  "GW-LISTENER-PORT-OUT-OF-RANGE": 41,
+  "GW-LISTENER-PROTOCOL-CONFLICT": 39,
+  "GW-PARENT-PORT-NO-MATCH": 41,
+  "GW-PARENT-SECTION-NO-MATCH": 41,
+  "GW-PATH-NOT-ABSOLUTE": 40,
+  "GW-REDIRECT-WITH-BACKENDS": 51,
+  "GW-ROUTE-HOSTNAME-INVALID": 6,
+  "GW-ROUTE-KIND-NOT-ALLOWED": 34,
+  "GW-ROUTE-NAMESPACE-NOT-ALLOWED": 1,
+  "GW-TLS-ON-HTTP-LISTENER": 39
+ },
+ "operators_applied": 28
+}

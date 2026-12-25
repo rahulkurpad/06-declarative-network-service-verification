@@ -1,0 +1,38 @@
+operator,class,role,fault_kind,anchors,note
+LB-EMPTY-POOL,LB,fault,missing-requirement,yin2011,A pool with no member: a required setting left empty.
+LB-DANGLING-MEMBER,LB,fault,dangling-reference,yin2011;xu2013,A name that resolves to no object; Yin et al. and Xu et al. both treat references to nonexistent entities as a constraint class.
+LB-ZERO-WEIGHTS,LB,fault,invalid-value,yin2011,"All weights zero: each value is legal alone, the combination is not."
+LB-BAD-MEMBER-PORT,LB,fault,cross-object-inconsistency,yin2011;xu2013,A port that the target service does not expose; a value relationship between two parameters.
+LB-DUP-MEMBER,LB,fault,invalid-value,yin2011,A duplicate list entry.
+RT-SHADOW,RT,fault,precedence-conflict,alshaer2004;alshaer2005,Route-level analogue of the shadowing anomaly in firewall rule sets.
+RT-SAME-PRIORITY,RT,fault,precedence-conflict,alshaer2005,Overlapping rules with different actions and no ordering; close to the correlation anomaly.
+RT-UNDEFINED-POOL,RT,fault,dangling-reference,yin2011;xu2013,Route action names a pool that is not defined.
+RT-NO-DEFAULT,RT,fault,missing-requirement,wool2004,Missing catch-all rule; compare the firewall configuration errors studied by Wool.
+RT-REDIRECT-LOOP,RT,fault,cross-object-inconsistency,,"Redirects that never terminate; an inter-object inconsistency, not a documented real-world instance."
+RT-ZERO-SPLIT,RT,fault,invalid-value,yin2011,Forward weights sum to zero.
+TL-WEAK-VERSION,TL,fault,security-weakening,rahman2019;rfc8996,"Weak cryptographic setting; a smell class in Rahman et al., and TLS 1.0 and 1.1 are deprecated by RFC 8996."
+TL-SAN-MISMATCH,TL,fault,cross-object-inconsistency,rfc9525,Certificate names do not cover the host the listener serves.
+TL-EXPIRED,TL,fault,invalid-value,rfc5280,Certificate past its validity period.
+TL-MISSING-TLS,TL,fault,security-weakening,rahman2019,Secure listener without TLS settings; related to the HTTP-without-TLS smell.
+TL-UPSTREAM-MISMATCH,TL,fault,cross-object-inconsistency,yin2011,Balancer and member disagree on the protocol.
+TL-WEAK-KEY,TL,fault,security-weakening,rahman2019,Weak cryptographic setting.
+TL-UPSTREAM-SAN,TL,fault,cross-object-inconsistency,rfc9525,Member certificate does not cover the member name under https upstream.
+HC-TIMEOUT,HC,fault,invalid-value,yin2011,Timeout not shorter than the interval: a value-relationship constraint inside one object.
+HC-BAD-PORT,HC,fault,cross-object-inconsistency,yin2011;xu2013,Health check probes a port the member does not expose.
+HC-PROTO-MISMATCH,HC,fault,cross-object-inconsistency,yin2011,Health-check protocol the member does not speak.
+HC-REMOVE,HC,fault,missing-requirement,yin2011,Pool without any health check.
+HC-ZERO-THRESHOLD,HC,fault,invalid-value,yin2011,Out-of-range value; caught by the schema.
+DP-CYCLE,DP,fault,cross-object-inconsistency,yin2011,Circular dependency between services; no published fault count is claimed.
+DP-DANGLING,DP,fault,dangling-reference,yin2011;xu2013,Dependency on an undefined service.
+DP-TIER-INVERSION,DP,fault,cross-object-inconsistency,,Author-defined layering rule; no published anchor.
+DP-BAD-PORT,DP,fault,cross-object-inconsistency,yin2011;xu2013,Dependency on a port the target does not expose.
+PL-CONFLICT,PL,fault,precedence-conflict,alshaer2005,Allow and deny of equal priority on overlapping scope; conflict class in distributed firewall policy analysis.
+PL-SHADOW-DENY,PL,fault,precedence-conflict,alshaer2004;alshaer2005,A rule that never decides: shadowing in the firewall sense.
+PL-UNDEFINED-PRINCIPAL,PL,fault,dangling-reference,yin2011,Policy names an undefined service.
+PL-REMOVE-LB-ALLOW,PL,fault,missing-requirement,wool2004,"Required allow rule removed, so a needed flow is blocked."
+PL-REMOVE-DEP-ALLOW,PL,fault,missing-requirement,wool2004,"Required allow rule removed, so a declared dependency is blocked."
+GP-DUP-LISTENER-PORT,GP,gap,cross-object-inconsistency,yin2011,Two listeners on one port.
+GP-DEAD-HOST-ROUTE,GP,gap,cross-object-inconsistency,yin2011,Route host the listener does not serve.
+GP-ORPHAN-POOL,GP,gap,missing-requirement,,Unreferenced pool: dead configuration; no published anchor.
+GP-OVERPERMISSIVE,GP,gap,intent-mismatch,wool2004,Overly permissive rule; compare the overly permissive rules found in firewall configurations by Wool.
+GP-WRONG-BACKEND,GP,gap,intent-mismatch,,Valid but unintended target; undecidable without stated intent.

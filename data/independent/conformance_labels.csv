@@ -1,0 +1,29 @@
+test,object,expected,reason,ref
+gateway-invalid-route-kind,Gateway/gateway-conformance-infra/gateway-only-invalid-route-kind,invalid,ListenerReasonInvalidRouteKinds,conformance/tests/gateway-invalid-route-kind.go:51
+gateway-invalid-route-kind,Gateway/gateway-conformance-infra/gateway-supported-and-invalid-route-kind,invalid,ListenerReasonInvalidRouteKinds,conformance/tests/gateway-invalid-route-kind.go:70
+gateway-invalid-tls-configuration,Gateway/gateway-conformance-infra/gateway-certificate-nonexistent-secret,invalid,ListenerReasonInvalidCertificateRef,conformance/tests/gateway-invalid-tls-configuration.go:52
+gateway-invalid-tls-configuration,Gateway/gateway-conformance-infra/gateway-certificate-unsupported-group,invalid,ListenerReasonInvalidCertificateRef,conformance/tests/gateway-invalid-tls-configuration.go:52
+gateway-invalid-tls-configuration,Gateway/gateway-conformance-infra/gateway-certificate-unsupported-kind,invalid,ListenerReasonInvalidCertificateRef,conformance/tests/gateway-invalid-tls-configuration.go:52
+gateway-invalid-tls-configuration,Gateway/gateway-conformance-infra/gateway-certificate-malformed-secret,invalid,ListenerReasonInvalidCertificateRef,conformance/tests/gateway-invalid-tls-configuration.go:52
+gateway-secret-invalid-reference-grant,Gateway/gateway-conformance-infra/gateway-secret-invalid-reference-grant,invalid,ListenerReasonRefNotPermitted,conformance/tests/gateway-secret-invalid-reference-grant.go:56
+gateway-secret-missing-reference-grant,Gateway/gateway-conformance-infra/gateway-secret-missing-reference-grant,invalid,ListenerReasonRefNotPermitted,conformance/tests/gateway-secret-missing-reference-grant.go:56
+gateway-with-attached-routes,Gateway/gateway-conformance-infra/gateway-with-one-attached-route,valid,,conformance/tests/gateway-with-attached-routes.go:56
+gateway-with-attached-routes,Gateway/gateway-conformance-infra/gateway-with-two-attached-routes,valid,,conformance/tests/gateway-with-attached-routes.go:82
+gateway-with-attached-routes,Gateway/gateway-conformance-infra/unresolved-gateway-with-one-attached-unresolved-route,invalid,ListenerResolvedRefsFalse(any reason),conformance/tests/gateway-with-attached-routes.go:113
+gateway-with-attached-routes,HTTPRoute/gateway-conformance-infra/http-route-4,invalid,RouteResolvedRefsFalse(any reason),conformance/tests/gateway-with-attached-routes.go:125
+httproute-disallowed-kind,HTTPRoute/gateway-conformance-infra/disallowed-kind,invalid,RouteReasonNotAllowedByListeners,conformance/tests/httproute-disallowed-kind.go:57
+httproute-hostname-intersection,HTTPRoute/gateway-conformance-infra/specific-host-matches-listener-specific-host,valid,,conformance/tests/httproute-hostname-intersection.go:54
+httproute-hostname-intersection,HTTPRoute/gateway-conformance-infra/specific-host-matches-listener-wildcard-host,valid,,conformance/tests/httproute-hostname-intersection.go:55
+httproute-hostname-intersection,HTTPRoute/gateway-conformance-infra/wildcard-host-matches-listener-specific-host,valid,,conformance/tests/httproute-hostname-intersection.go:56
+httproute-hostname-intersection,HTTPRoute/gateway-conformance-infra/wildcard-host-matches-listener-wildcard-host,valid,,conformance/tests/httproute-hostname-intersection.go:57
+httproute-hostname-intersection,HTTPRoute/gateway-conformance-infra/no-intersecting-hosts,invalid,RouteReasonNoMatchingListenerHostname,conformance/tests/httproute-hostname-intersection.go:217
+httproute-hostname-intersection,HTTPRoute/gateway-conformance-infra/httproute-hostname-intersection-all,valid,,conformance/tests/httproute-hostname-intersection.go:248
+httproute-invalid-backendref-unknown-kind,HTTPRoute/gateway-conformance-infra/invalid-backend-ref-unknown-kind,invalid,RouteReasonInvalidKind,conformance/tests/httproute-invalid-backendref-unknown-kind.go:56
+httproute-invalid-cross-namespace-backend-ref,HTTPRoute/gateway-conformance-infra/invalid-cross-namespace-backend-ref,invalid,RouteReasonRefNotPermitted,conformance/tests/httproute-invalid-cross-namespace-backend-ref.go:56
+httproute-invalid-cross-namespace-parent-ref,HTTPRoute/gateway-conformance-web-backend/invalid-cross-namespace-parent-ref,invalid,RouteReasonNotAllowedByListeners,conformance/tests/httproute-invalid-cross-namespace-parent-ref.go:56
+httproute-invalid-nonexistent-backendref,HTTPRoute/gateway-conformance-infra/invalid-nonexistent-backend-ref,invalid,RouteReasonBackendNotFound,conformance/tests/httproute-invalid-nonexistent-backendref.go:55
+httproute-invalid-parentref-not-matching-listener-port,HTTPRoute/gateway-conformance-infra/httproute-listener-not-matching-route-port,invalid,RouteReasonNoMatchingParent,conformance/tests/httproute-invalid-parentref-not-matching-listener-port.go:54
+httproute-invalid-parentref-not-matching-section-name,HTTPRoute/gateway-conformance-infra/httproute-listener-not-matching-section-name,invalid,RouteReasonNoMatchingParent,conformance/tests/httproute-invalid-parentref-not-matching-section-name.go:52
+httproute-invalid-parentref-section-name-not-matching-port,HTTPRoute/gateway-conformance-infra/httproute-listener-section-name-not-matching-port,invalid,RouteReasonNoMatchingParent,conformance/tests/httproute-invalid-parentref-section-name-not-matching-port.go:53
+httproute-invalid-reference-grant,HTTPRoute/gateway-conformance-infra/reference-grant,invalid,RouteReasonRefNotPermitted,conformance/tests/httproute-invalid-reference-grant.go:54
+httproute-partially-invalid-via-invalid-reference-grant,HTTPRoute/gateway-conformance-infra/invalid-reference-grant,invalid,RouteReasonRefNotPermitted,conformance/tests/httproute-partially-invalid-via-invalid-reference-grant.go:56
