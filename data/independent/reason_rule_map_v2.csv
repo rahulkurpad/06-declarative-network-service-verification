@@ -1,0 +1,25 @@
+reason,nstl_rules,rationale
+RouteReasonBackendNotFound,LB002|LB003|RT003,a backend that does not resolve is an undefined pool member or port
+RouteReasonInvalidKind,LB002,a backendRef to a non-Service kind names no NSTL service
+RouteReasonRefNotPermitted,LB002,"revision 2: an unpermitted cross-namespace backendRef does not resolve, so the member names no NSTL service (translator-dependent)"
+RouteReasonUnsupportedProtocol,TL005,an application protocol the route cannot speak is an upstream protocol mismatch
+RouteReasonNoMatchingParent,,NSTL has no route that attaches to no listener
+RouteReasonNoMatchingListenerHostname,RT008,a route host that the listener does not serve
+RouteReasonNotAllowedByListeners,,NSTL has no listener-side admission of route kinds or namespaces
+RouteResolvedRefsFalse(any reason),LB002|LB003|RT003|TL004|TL005,upstream accepts any reason
+ListenerReasonInvalidCertificateRef,TL004,a listener certificate that does not resolve
+ListenerReasonInvalidRouteKinds,,NSTL has no route kinds
+ListenerReasonRefNotPermitted,TL004,"revision 2: an unpermitted cross-namespace certificateRef does not resolve, so the listener names no certificate (translator-dependent)"
+ListenerResolvedRefsFalse(any reason),TL004|LB007,upstream accepts any reason
+ListenerReasonProtocolConflict,LB007,two listeners on one port
+Listener.TLS is required if the Protocol field is HTTPS,TL004,secure listener without TLS settings
+Listener name must be unique within the Gateway,,NSTL does not check listener names
+"Combination of port, protocol and hostname must be unique for each listener",LB007,two listeners on one port
+"tls must not be specified for protocols ['HTTP', 'TCP', 'UDP']",,the NSTL schema allows tls on an http listener
+OpenAPI maximum 65535 on listener port,SCH001,port range is in the NSTL schema
+OpenAPI pattern on listener hostname,SCH001,host name pattern is in the NSTL schema
+"value must be an absolute path and start with '/' when type one of ['Exact', 'PathPrefix']",SCH001,path pattern is in the NSTL schema
+Must have port for Service reference,SCH001,member port is required by the NSTL schema
+RequestRedirect filter must not be used together with backendRefs,,NSTL actions are redirect or forward by construction
+OpenAPI pattern on HTTPRoute hostnames,SCH001,host name pattern is in the NSTL schema
+OpenAPI maximum 1000000 on backendRef weight,SCH001,the NSTL schema caps weights at 1000

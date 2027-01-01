@@ -6,7 +6,8 @@
 #        CITATIONS_OFFLINE=1 ./reproduce.sh  check references against refs/citation_verification.csv instead of the network
 # Set TECTONIC to the binary path if tectonic is not on PATH. Python 3.10 or newer.
 # The independent Gateway API evaluation (full run only) downloads kube-apiserver, etcd, kubectl and egctl into .tools/
-# with pinned digests (darwin-arm64); QUICK=1 rescores the committed raw results instead.
+# with pinned digests (darwin-arm64); QUICK=1 rescores the committed raw results instead. A full run reruns revision 2
+# (R2); the frozen R1 results in results/independent/v1/ are only rescored, since R1's translator is in commit a5dbea8.
 set -e
 cd "$(dirname "$0")"
 PY=${PYTHON:-python3}
@@ -27,10 +28,14 @@ if [ -z "$QUICK" ]; then
 fi
 $PYX scripts/fetch_gateway_api.py --check
 $PYX scripts/build_independent_corpus.py --check
+$PYX scripts/build_heldout.py --check
 if [ -z "$QUICK" ]; then
   [ -x .tools/egctl ] || $PYX scripts/fetch_independent_tools.py
   $PYX scripts/run_independent.py > /dev/null
+  $PYX scripts/run_heldout.py > /dev/null
+  $PYX scripts/gw_scaling.py > /dev/null
 fi
+$PYX scripts/score_independent.py --run v1 > /dev/null
 $PYX scripts/score_independent.py
 $PYX scripts/make_independent_report.py
 $PYX scripts/independent_validation.py > /dev/null
@@ -45,3 +50,8 @@ sh scripts/build_paper.sh
 $PYX scripts/make_submission.py > /dev/null
 $PYX scripts/scan_repo.py
 $PYX -m pytest -q tests
+if [ -n "$CITATIONS_OFFLINE" ]; then
+  $PYX scripts/check_readiness.py --offline
+else
+  $PYX scripts/check_readiness.py
+fi

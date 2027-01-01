@@ -29,7 +29,7 @@ RULES = {
     "LB004": "weighted pool whose member weights are all zero",
     "LB005": "pool lists the same member twice",
     "LB006": "duplicate name in a shared namespace",
-    "LB007": "load balancer has two listeners on the same port",
+    "LB007": "two listeners on one port are not distinct (different protocols, or a shared host name)",
     "LB008": "pool is not referenced by any route of its load balancer",
     "RT001": "route is shadowed by an earlier route that covers its match",
     "RT002": "overlapping routes share a priority and differ in action",
@@ -37,7 +37,7 @@ RULES = {
     "RT004": "listener has no catch-all route",
     "RT005": "redirects form a loop",
     "RT006": "forward action has total weight zero",
-    "RT007": "redirect targets a scheme with no listener on the load balancer",
+    "RT007": "redirect within the document targets a scheme with no listener on the load balancer",
     "RT008": "route host is not served by any host name of its listener",
     "TL001": "minimum TLS version below 1.2",
     "TL002": "certificate does not cover a listener hostname",
@@ -126,12 +126,15 @@ def check_lb(c: Ctx):
         for n, k in names.items():
             if k > 1:
                 yield Finding("LB006", f"{lb['name']}/pools/{n}", f"pool name {n} defined {k} times")
-        ports: dict[int, int] = {}
+        on_port: dict[int, list[dict]] = {}
         for li in lb["listeners"]:
-            ports[li["port"]] = ports.get(li["port"], 0) + 1
-        for port, k in ports.items():
-            if k > 1:
-                yield Finding("LB007", f"{lb['name']}/listeners", f"port {port} used by {k} listeners")
+            on_port.setdefault(li["port"], []).append(li)
+        for port, ls in on_port.items():
+            clash = [(a, b) for i, a in enumerate(ls) for b in ls[i + 1:] if not _distinct(a, b)]
+            if clash:
+                a, b = clash[0]
+                yield Finding("LB007", f"{lb['name']}/listeners",
+                              f"port {port}: listeners {a['name']} and {b['name']} are not distinct")
         used = {ref["pool"] for li in lb["listeners"] for r in li["routes"] if r["action"]["type"] == "forward"
                 for ref in r["action"]["pools"]}
         for p in lb["pools"]:
@@ -156,6 +159,13 @@ def check_lb(c: Ctx):
                 yield Finding("LB004", path, "all member weights are zero")
 
 
+def _distinct(a: dict, b: dict) -> bool:
+    """Listeners sharing a port are distinct when they use one protocol and no host name is served by both."""
+    if a["protocol"] != b["protocol"]:
+        return False
+    return not ({h.lower() for h in a.get("hostnames") or []} & {h.lower() for h in b.get("hostnames") or []})
+
+
 def _redirect_loop(lb: dict, listener: dict, route: dict) -> bool:
     start = (listener["name"], route["name"])
     cur_l, cur_r = listener, route
@@ -165,7 +175,7 @@ def _redirect_loop(lb: dict, listener: dict, route: dict) -> bool:
         if nxt is None:
             return False
         nr = first_route(nxt["routes"], t["host"], t["path"], "GET")
-        if nr is None or nr["action"]["type"] != "redirect":
+        if nr is None or nr["action"]["type"] != "redirect" or nr["action"]["redirect_to"].get("external"):
             return False
         if (nxt["name"], nr["name"]) == start:
             return True
@@ -214,7 +224,7 @@ def check_rt(c: Ctx):
                             yield Finding("RT003", f"{base}/{r['name']}", f"pool {ref['pool']} is not defined")
                     if sum(ref["weight"] for ref in act["pools"]) == 0:
                         yield Finding("RT006", f"{base}/{r['name']}", "forward weights sum to zero")
-                elif act["type"] == "redirect":
+                elif act["type"] == "redirect" and not act["redirect_to"].get("external"):
                     t = act["redirect_to"]
                     if not any(x["protocol"] == t["scheme"] for x in lb["listeners"]):
                         yield Finding("RT007", f"{base}/{r['name']}", f"no {t['scheme']} listener on {lb['name']}")

@@ -19,6 +19,12 @@ A core document has these top-level fields (see `schema/nstl.schema.json` for ty
 - Weights are used only by the `weighted` algorithm.
 - Upstream protocol must equal the member listener protocol. A `tcp` health check works against any listener.
 - A dependency must point to the same or a deeper tier (edge, app, data) and the dependency graph must be acyclic.
+- Listeners of one load balancer may share a port when they are distinct: same protocol and no host name in common.
+  LB007 reports a shared port with different protocols or a shared host name. This follows the Gateway API v1.2.1
+  definition of distinct listeners.
+- A redirect target may carry `"external": true`, meaning the target is outside the document. RT005 and RT007 do not
+  follow external redirects. The generator never writes the field; the Gateway API translator sets it when no listener
+  of the same Gateway has the target's scheme and port and serves its host.
 
 ## Rules
 

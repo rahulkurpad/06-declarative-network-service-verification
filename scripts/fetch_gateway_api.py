@@ -3,6 +3,11 @@
 
 Writes data/independent/upstream/gateway-api-v1.2.1/ and its UPSTREAM_SHA256SUMS. The tarball digest is checked
 before anything is extracted. With --check, verifies the vendored files against UPSTREAM_SHA256SUMS and exits.
+
+With --heldout, vendors the held-out set instead: the standard-channel examples (`examples/standard/`), the invalid
+examples (`hack/invalid-examples/standard/`) and the script that labels them (`hack/test-crds-validation.sh`: every
+example must apply, every invalid example must be rejected by the API server). They go to
+data/independent/heldout/gateway-api-v1.2.1/ with HELDOUT_SHA256SUMS; --check verifies both sets.
 """
 from __future__ import annotations
 
@@ -28,6 +33,15 @@ KEEP_FILES = ("LICENSE", "conformance/base/manifests.yaml", "conformance/utils/s
               "config/crd/standard/gateway.networking.k8s.io_grpcroutes.yaml")
 
 
+HELDOUT = ROOT / "data" / "independent" / "heldout" / "gateway-api-v1.2.1"
+HELDOUT_FILES = ("LICENSE", "hack/test-crds-validation.sh")
+HELDOUT_DIRS = ("examples/standard/", "hack/invalid-examples/standard/")
+
+
+def wanted_heldout(rel: str) -> bool:
+    return rel in HELDOUT_FILES or (rel.startswith(HELDOUT_DIRS) and rel.endswith(".yaml"))
+
+
 def wanted(rel: str) -> bool:
     if rel in KEEP_FILES:
         return True
@@ -40,20 +54,34 @@ def sums_file() -> Path:
     return DEST / "UPSTREAM_SHA256SUMS"
 
 
-def check() -> int:
+def _check(dest: Path, sums: Path, label: str) -> int:
     bad = 0
-    for line in sums_file().read_text().splitlines():
+    lines = sums.read_text().splitlines()
+    for line in lines:
         digest, rel = line.split("  ", 1)
-        if hashlib.sha256((DEST / rel).read_bytes()).hexdigest() != digest:
+        if hashlib.sha256((dest / rel).read_bytes()).hexdigest() != digest:
             print(f"changed: {rel}")
             bad += 1
-    print(f"upstream check: {bad} changed file(s)")
-    return 1 if bad else 0
+    on_disk = {str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file() and p != sums}
+    extra = on_disk - {ln.split("  ", 1)[1] for ln in lines}
+    for rel in sorted(extra):
+        print(f"not in {sums.name}: {rel}")
+    print(f"{label} check: {bad} changed file(s), {len(extra)} unlisted")
+    return 1 if bad or extra else 0
+
+
+def check() -> int:
+    rc = _check(DEST, sums_file(), "upstream")
+    if (HELDOUT / "HELDOUT_SHA256SUMS").exists():
+        rc |= _check(HELDOUT, HELDOUT / "HELDOUT_SHA256SUMS", "held-out")
+    return rc
 
 
 def main() -> int:
     if "--check" in sys.argv:
         return check()
+    heldout = "--heldout" in sys.argv
+    dest, keep = (HELDOUT, wanted_heldout) if heldout else (DEST, wanted)
     data = urllib.request.urlopen(URL, timeout=60).read()
     if hashlib.sha256(data).hexdigest() != TARBALL_SHA256:
         sys.exit("tarball digest does not match the pinned value")
@@ -63,15 +91,16 @@ def main() -> int:
             if not m.isfile() or not m.name.startswith(PREFIX):
                 continue
             rel = m.name[len(PREFIX):]
-            if not wanted(rel):
+            if not keep(rel):
                 continue
             body = tar.extractfile(m).read()
-            out = DEST / rel
+            out = dest / rel
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(body)
             lines.append(f"{hashlib.sha256(body).hexdigest()}  {rel}")
-    sums_file().write_text("\n".join(sorted(lines, key=lambda x: x.split("  ")[1])) + "\n")
-    print(f"vendored {len(lines)} files from {URL}")
+    sums = dest / ("HELDOUT_SHA256SUMS" if heldout else "UPSTREAM_SHA256SUMS")
+    sums.write_text("\n".join(sorted(lines, key=lambda x: x.split("  ")[1])) + "\n")
+    print(f"vendored {len(lines)} files from {URL} into {dest.relative_to(ROOT)}")
     return 0
 
 

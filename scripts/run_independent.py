@@ -5,18 +5,21 @@ Checkers, all run on the same cases:
   nstl38 / nstl35   the NSTL verifier (all rules / core rules) on the translated document, masked rules removed
   nstl_schema       only SCH001 findings (JSON Schema validation of the translated document)
   nstl_semantic     only non-SCH findings (cross-resource rules)
+  gwsem             the layered Gateway API checker (`src/gwsem`): schema, admission, refs and semantic layers
   admission         Kubernetes v1.31.0 API server, server-side dry run with the v1.2.1 CRDs (OpenAPI + CEL)
   egctl             Envoy Gateway v1.2.1 `egctl x translate`, Gateway and HTTPRoute status conditions
   translator        the translator could not place the object (reference resolution failed)
 
-Writes results/independent/raw/*.csv and results/independent/environment.json. Refuses to run when the frozen corpus
-or the scoring tables differ from data/independent/FREEZE.json.
+This is the revision-2 run. It writes results/independent/v2/raw/*.csv, timing.csv and environment.json, and refuses
+to run when the corpus or the scoring tables differ from FREEZE.json (v1 files that revision 2 did not revise) or
+FREEZE_V2.json. The v1 results in results/independent/v1/ were produced by the same script at commit a5dbea8.
 """
 from __future__ import annotations
 
 import csv
 import hashlib
 import json
+import os
 import platform
 import re
 import subprocess
@@ -37,10 +40,13 @@ from gwbench.corpus import IND, UP, build  # noqa: E402
 from gwbench.fixtures import REFERENCE_DAY, runtime_secrets  # noqa: E402
 from gwbench.gwapi import GATEWAY_CLASS, key, ns_of  # noqa: E402
 from gwbench.translate import ANY_HOST, DEPENDENT_EVENTS, TRANSLATOR_NOTICED, translate  # noqa: E402
+from gwsem import cel as gw_cel, refs as gw_refs, schema as gw_schema, semantic as gw_semantic  # noqa: E402
+from gwsem.model import Store  # noqa: E402
 from nstl.verifier import EXTENSION_RULES, verify  # noqa: E402
 
 TOOLS = ROOT / ".tools"
-OUT = ROOT / "results" / "independent" / "raw"
+RUN = ROOT / "results" / "independent" / "v2"
+OUT = RUN / "raw"
 SCORED_KINDS = ("Gateway", "HTTPRoute")
 ADMIT_KINDS = ("Gateway", "HTTPRoute", "Service", "Secret", "ReferenceGrant", "GatewayClass")
 EGCTL_CLASS = {"apiVersion": "gateway.networking.k8s.io/v1", "kind": "GatewayClass",
@@ -51,9 +57,9 @@ EGCTL_CLASS = {"apiVersion": "gateway.networking.k8s.io/v1", "kind": "GatewayCla
 def check_freeze() -> dict:
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_independent_corpus.py"), "--check"],
                        capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.exit("frozen corpus check failed: " + r.stdout + r.stderr)
-    return json.loads((IND / "FREEZE.json").read_text())
+    if r.returncode != 0 or not (IND / "FREEZE_V2.json").exists():
+        sys.exit("frozen corpus check failed (or FREEZE_V2.json missing): " + r.stdout + r.stderr)
+    return json.loads((IND / "FREEZE_V2.json").read_text())
 
 
 def masked_rules() -> set[str]:
@@ -86,11 +92,15 @@ def _finding_object(f, doc: dict, prov: dict) -> str | None:
 
 
 def nstl_case(docs: list[dict], secrets: list[dict], mask: set[str]) -> dict:
+    c0 = time.process_time()
     t = translate(docs + secrets, REFERENCE_DAY)
+    c1 = time.process_time()
+    found = verify(t.doc)
+    c2 = time.process_time()
     per_obj: dict[str, set] = defaultdict(set)
     err = 0
     dropped = defaultdict(int)
-    for f in verify(t.doc):
+    for f in found:
         if f.rule.startswith("ERR"):
             err += 1
             continue
@@ -114,7 +124,37 @@ def nstl_case(docs: list[dict], secrets: list[dict], mask: set[str]) -> dict:
             noticed[e["object"]].add(e["code"])
     return {"rules": {k: sorted(v) for k, v in per_obj.items()}, "err": err, "dropped": dict(dropped),
             "dependent": {k: sorted(v) for k, v in dep.items()}, "noticed": {k: sorted(v) for k, v in noticed.items()},
-            "events": len(t.events)}
+            "events": len(t.events), "translate_s": c1 - c0, "verify_s": c2 - c1}
+
+
+# ---- layered Gateway API checker ------------------------------------------------------------------------------
+
+def finding_token(f) -> str:
+    """rule~what~path, where `what` is the upstream reason, or the CEL or OpenAPI message for those two rules."""
+    what = f.message if f.rule in ("GA001", "GS001", "GS002", "GS003") else f.reason
+    return f"{f.rule}~{what}~{f.path}"
+
+
+def gwsem_case(docs: list[dict], secrets: list[dict]) -> dict:
+    """Run the four layers separately so each can be timed; the result equals gwsem.check(docs + secrets)."""
+    allp = docs + secrets
+    t = {}
+    c0 = time.process_time()
+    sch = {i: gw_schema.check(o) for i, o in enumerate(allp)}
+    c1 = time.process_time()
+    adm = {i: gw_cel.check(o) for i, o in enumerate(allp)}
+    c2 = time.process_time()
+    kept = [gw_schema.defaulted(o) for i, o in enumerate(allp) if not sch[i] and not adm[i]]
+    store = Store(kept)
+    rf = gw_refs.check(store)
+    c3 = time.process_time()
+    sm = gw_semantic.check(store)
+    c4 = time.process_time()
+    t = {"gw_schema_s": c1 - c0, "gw_admission_s": c2 - c1, "gw_refs_s": c3 - c2, "gw_semantic_s": c4 - c3}
+    per_obj: dict[str, list] = defaultdict(list)
+    for f in [x for v in sch.values() for x in v] + [x for v in adm.values() for x in v] + rf + sm:
+        per_obj[f.object].append(finding_token(f))
+    return {"objects": {k: sorted(set(v)) for k, v in per_obj.items()}, "time": t, "n_objects": len(allp)}
 
 
 # ---- admission -----------------------------------------------------------------------------------------------
@@ -219,8 +259,16 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
 
     nstl = {c["case_id"]: nstl_case(c["docs"], secrets, mask) for c in cases}
+    gws = {c["case_id"]: gwsem_case(c["docs"], secrets) for c in cases}
+    eg_wall = {}
+    def timed_eg(c):
+        w0 = time.time()
+        r = egctl_case(c["docs"], secrets)
+        eg_wall[c["case_id"]] = time.time() - w0
+        return r
+
     with ThreadPoolExecutor(max_workers=8) as ex:
-        eg = dict(zip([c["case_id"] for c in cases], ex.map(lambda c: egctl_case(c["docs"], secrets), cases)))
+        eg = dict(zip([c["case_id"] for c in cases], ex.map(timed_eg, cases)))
     adm = admission_all(cases, secrets)
 
     def adm_of(case, obj_key):
@@ -238,6 +286,21 @@ def main() -> int:
             for o in sorted(objs):
                 w.writerow([cid, o, "|".join(r["rules"].get(o, [])), "|".join(r["dependent"].get(o, [])),
                             "|".join(r["noticed"].get(o, []))])
+    with open(OUT / "gwsem_findings.csv", "w", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["case_id", "object", "findings"])
+        for cid, r in gws.items():
+            for o, toks in sorted(r["objects"].items()):
+                w.writerow([cid, o, json.dumps(toks)])
+    with open(OUT / "timing.csv", "w", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["case_id", "objects", "translate_s", "nstl_verify_s", "gw_schema_s", "gw_admission_s",
+                    "gw_refs_s", "gw_semantic_s", "egctl_wall_s"])
+        for cid in nstl:
+            g = gws[cid]["time"]
+            w.writerow([cid, gws[cid]["n_objects"], f"{nstl[cid]['translate_s']:.6f}", f"{nstl[cid]['verify_s']:.6f}",
+                        *(f"{g[k]:.6f}" for k in ("gw_schema_s", "gw_admission_s", "gw_refs_s", "gw_semantic_s")),
+                        f"{eg_wall[cid]:.3f}"])
     with open(OUT / "egctl_status.csv", "w", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(["case_id", "object", "flags", "error"])
@@ -271,12 +334,15 @@ def main() -> int:
            "kube_server": adm["version"].get("serverVersion", {}).get("gitVersion"),
            "egctl": tool_version([str(TOOLS / "egctl"), "version", "--remote=false"]),
            "gateway_api": "v1.2.1", "admission_objects": adm["objects"], "cel_messages": adm["cel_messages"],
-           "freeze_utc": freeze["frozen_utc"], "evaluated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-           "runtime_s": round(time.time() - t0, 1), "extension_rules": sorted(EXTENSION_RULES)}
+           "freeze_utc": json.loads((IND / "FREEZE.json").read_text())["frozen_utc"],
+           "freeze_v2_utc": freeze["frozen_utc"], "revision": 2,
+           "evaluated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "runtime_s": round(time.time() - t0, 1), "extension_rules": sorted(EXTENSION_RULES),
+           "load_average_1m": round(os.getloadavg()[0], 1), "cpu_count": os.cpu_count(),
+           "timing_note": "per-case times in timing.csv are process CPU time, except egctl (wall clock)"}
     from importlib.metadata import version
     env.update({p: version(p) for p in ("pyyaml", "jsonschema", "cryptography")})
-    (ROOT / "results" / "independent" / "environment.json").write_text(json.dumps(env, indent=1, sort_keys=True)
-                                                                      + "\n")
+    (RUN / "environment.json").write_text(json.dumps(env, indent=1, sort_keys=True) + "\n")
     print(json.dumps(env, indent=1))
     _ = by_id, labels
     return 0

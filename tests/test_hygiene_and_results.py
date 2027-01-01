@@ -96,6 +96,13 @@ def test_number_macros_match_summary():
     assert int(macros["PairVerBoth"]) == summary["pairs"]["verifier"]["both_attributed"]
 
 
+def test_readiness_checklist_agrees_with_offline_checks():
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_readiness.py"), "--offline"],
+                       capture_output=True, text=True, timeout=3600)
+    assert r.returncode == 0, r.stdout[-2000:]
+    assert "NOT submission-ready" in r.stdout
+
+
 def test_pdf_exists_and_hash_matches():
     import hashlib
     pdf = ROOT / "paper" / "paper.pdf"

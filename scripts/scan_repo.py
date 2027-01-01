@@ -3,7 +3,8 @@
 
 Scope terms are assembled from fragments so this file does not contain them verbatim. Exit 1 on any hit.
 A PDF that cannot be scanned (pypdf missing) or a missing paper/paper.pdf counts as a hit, not as a skipped check.
-Vendored upstream files whose SHA-256 matches data/independent/upstream/*/UPSTREAM_SHA256SUMS are third-party text
+Vendored upstream files whose SHA-256 matches data/independent/upstream/*/UPSTREAM_SHA256SUMS or
+data/independent/heldout/*/HELDOUT_SHA256SUMS are third-party text
 copied verbatim, so the scope terms are not applied to them; the secret, path and e-mail checks still are. A vendored
 file whose digest differs is scanned in full.
 """
@@ -29,7 +30,8 @@ AUTHOR_CONTACT = {"rahul.kurpad@gmail.com"}  # the author's own contact address,
 def upstream_verbatim() -> set[str]:
     import hashlib
     ok = set()
-    for sums in ROOT.glob("data/independent/upstream/*/UPSTREAM_SHA256SUMS"):
+    for sums in [*ROOT.glob("data/independent/upstream/*/UPSTREAM_SHA256SUMS"),
+                 *ROOT.glob("data/independent/heldout/*/HELDOUT_SHA256SUMS")]:
         for line in sums.read_text().splitlines():
             digest, rel = line.split("  ", 1)
             f = sums.parent / rel

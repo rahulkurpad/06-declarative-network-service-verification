@@ -32,3 +32,35 @@ were not fixed in advance.
    "ResolvedRefs False, any reason" upstream, and its fault is a certificateRef to a Secret that does not exist. Since
    egctl cannot load Secrets (item 1), the label is treated as not evaluable for egctl, like the other certificate
    labels.
+
+# Revision 2 (R2)
+
+R2 is not a deviation from the frozen R1 protocol; it is a second evaluation, made after R1's results were known, of
+a revised translator and verifier and of a new layered checker (`src/gwsem/`). R1's raw results, scores and summary
+are kept unchanged in `results/independent/v1/` (rescoring them with the current scorer reproduces `scores.csv` byte
+for byte, which a test checks). The R1 translator is the one in commit `a5dbea8`; its SHA-256 is the one in
+`FREEZE.json`, which another test checks.
+
+6. **What changed.** `src/gwbench/translate.py`, `src/nstl/verifier.py` (LB007 and RT005/RT007), the NSTL schema
+   (optional `external` on a redirect target), the new `src/gwsem/`, `reason_rule_map_v2.csv` (two rows, see
+   `docs/gateway_translation.md`) and `gwsem_label_map.csv`. The corpus, the labels, the operators, `rule_mask.csv`,
+   `corpus.py`, `gwapi.py`, `fixtures.py` and the vendored upstream files did not change and still match
+   `FREEZE.json`.
+7. **The R2 code was developed on this corpus.** Every R2 change was made after reading R1's false alarms and misses,
+   and the layered checker was run on the corpus while it was written. Its results on the conformance cases and the
+   mutants therefore show that it implements the reasons it was written for, in the same sense as NSTL's 100% on the
+   synthetic benchmark. They are not a blind estimate.
+8. **Second freeze.** `FREEZE_V2.json` records the R2 files and was written before the R2 run, so the reported R2
+   results come from exactly those files.
+9. **Held-out set.** `data/independent/heldout/` holds the standard examples and invalid examples of the same release
+   (Apache-2.0), labelled only by `hack/test-crds-validation.sh` (examples must be admitted, invalid examples rejected).
+   They were vendored and labelled, and their file list and digests frozen in `FREEZE_V2.json`, before any checker ran
+   on them; their contents were not read beforehand. They test the schema and admission layers only, because their
+   labels say nothing about status conditions.
+10. **The BN-RENAME label defect (item 3) is not fixed.** Fixing it in `corpus.py` would change `labels.csv`, and R1
+    and R2 would no longer score the same labels. Both runs skip the same 41 labels.
+11. **Synthetic benchmark under the revised verifier.** The LB007 and RT005/RT007 changes also apply to the synthetic
+    benchmark, so it was rerun with the R2 verifier. Every row of `results/raw/detections.csv` (ignoring the
+    machine-dependent `runtime_us`), `mutants.csv` and `pairs.csv` matched the committed files exactly
+    (`results/raw/rerun_check_r2.json` holds the row digests). The committed files, whose timings were measured on an idle
+    machine, were kept; the rerun's timings were taken under a load average above 300 and were discarded.

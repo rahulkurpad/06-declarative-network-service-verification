@@ -1,0 +1,21 @@
+{
+ "frozen_utc": "2026-12-30T05:36:19Z",
+ "sha256": {
+  "data/independent/gwsem_label_map.csv": "55c077fc82bb0a9fcf54b218e8ffc8b87195ac21f7c6272dff8e5ebd14a702ae",
+  "data/independent/heldout/gateway-api-v1.2.1/HELDOUT_SHA256SUMS": "fac8ce29b9d4921b6210c4207bf31aa804cf77b0cd2bdb5d69e43cdd04de5329",
+  "data/independent/heldout/labels.csv": "ac90551d686475ecd8fae6df6cf8b1f7aa4261f1ca4de698816006b83a03ef31",
+  "data/independent/reason_rule_map_v2.csv": "3fd3e1420400032a4b3a34519a788ccf68df3c2a523fa7b3f38a59b5a37666ca",
+  "data/independent/rule_mask.csv": "8e50309d1b5f8ba9b322e9755e80e66409ac8534bafa75d103d789605dba34ae",
+  "schema/nstl.schema.json": "73c955eee0e0ad5dbd771e842bcf7a7a7177eba0dade4985974996188a4e624d",
+  "src/gwbench/translate.py": "22f5df216f605ce339703a71dcbbb7f65001536c8a3b2ba86c3deaa61bef06b4",
+  "src/gwsem/__init__.py": "46070ce4152854466d2321f09139b5c52faa88874fefeb9377a7a298cd70ac95",
+  "src/gwsem/cel.py": "c738912329ac86d8e7b3c3d9b243775ddab9e355390228bd6ccec275701cd5bb",
+  "src/gwsem/check.py": "39b507d4885a1d6535737b21919e55565b151137c8a2dec8fed2ae44fada998f",
+  "src/gwsem/model.py": "4c82f828bb97536bccaab305aaa72c22dbe660c82d4d235cae9268d55ddbb6c6",
+  "src/gwsem/refs.py": "d432028f3ca88a5af10789c19946a6dea0855f5e797d4dff3e23d04d51f7b841",
+  "src/gwsem/schema.py": "cfa77d27d87a600a5f478a91e8c2a3b24da89e1e3e782095f6af2b2bb4981734",
+  "src/gwsem/semantic.py": "cb5fcd76897bdd7677c946d7d2243de4562683f992f39ceb5d606318e937042a",
+  "src/nstl/verifier.py": "e54ba6df096159fdafa86bb49936ddd2265fc4974851b1f404e5086bda7033c6"
+ },
+ "v1_commit": "a5dbea8"
+}

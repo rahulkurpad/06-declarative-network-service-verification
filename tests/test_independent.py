@@ -1,5 +1,7 @@
 import ast
 import csv
+
+import pytest
 import json
 import re
 import subprocess
@@ -13,6 +15,8 @@ from gwbench.translate import translate
 ROOT = Path(__file__).resolve().parents[1]
 IND = ROOT / "data" / "independent"
 UP = IND / "upstream" / "gateway-api-v1.2.1"
+# results/independent/scores.csv as committed with the frozen run (commit 2c83a92), now results/independent/v1/
+V1_SCORES_SHA256 = "406d432a20d6423a6b69b47c6531bce943dda2b75e8d9980388484154593efda"
 
 
 def test_gwbench_does_not_import_nstl():
@@ -39,8 +43,9 @@ def test_frozen_corpus_rebuilds_identically():
 
 def test_freeze_precedes_evaluation():
     freeze = json.loads((IND / "FREEZE.json").read_text())["frozen_utc"]
-    env = json.loads((ROOT / "results" / "independent" / "environment.json").read_text())
-    assert env["freeze_utc"] == freeze and env["evaluated_utc"] > freeze
+    for run in ("v1", "v2"):
+        env = json.loads((ROOT / "results" / "independent" / run / "environment.json").read_text())
+        assert env["freeze_utc"] == freeze and env["evaluated_utc"] > freeze
     assert (IND / "DEVIATIONS.md").exists()
 
 
@@ -96,9 +101,10 @@ spec:
     assert t.prov[lb["listeners"][0]["routes"][0]["name"]] == "HTTPRoute/ns/r"
 
 
-def test_scores_and_summary_agree():
-    S = json.loads((ROOT / "results" / "independent" / "summary.json").read_text())
-    rows = list(csv.DictReader(open(ROOT / "results" / "independent" / "scores.csv")))
+@pytest.mark.parametrize("run,suffix", [("v1", "Before"), ("v2", "")])
+def test_scores_and_summary_agree(run, suffix):
+    S = json.loads((ROOT / "results" / "independent" / run / "summary.json").read_text())
+    rows = list(csv.DictReader(open(ROOT / "results" / "independent" / run / "scores.csv")))
     labels = list(csv.DictReader(open(IND / "labels.csv")))
     assert len(rows) == len(S["checkers"]) * (len(labels) - S["labels_dropped_absent_object"])
     up = [r for r in rows if r["checker"] == "nstl38" and r["source"] == "upstream-negative"
@@ -106,13 +112,24 @@ def test_scores_and_summary_agree():
     assert S["upstream_faults"]["nstl38"]["flagged"] == sum(int(r["flagged"]) for r in up)
     macros = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}",
                              (ROOT / "paper" / "generated" / "numbers_independent.tex").read_text()))
-    assert int(macros["IndUpNstl"]) == S["upstream_faults"]["nstl38"]["flagged"]
-    assert float(macros["IndMutNstl"]) == round(100 * S["mutant_overall"]["nstl38"]["flag"], 1)
-    assert int(macros["IndFANstl"]) == S["false_alarms"]["nstl38"]["flagged"]
+    assert int(macros["IndUpNstl" + suffix]) == S["upstream_faults"]["nstl38"]["flagged"]
+    assert float(macros["IndMutNstl" + suffix]) == round(100 * S["mutant_overall"]["nstl38"]["flag"], 1)
+    assert int(macros["IndFANstl" + suffix]) == S["false_alarms"]["nstl38"]["flagged"]
+
+
+def test_v1_scores_are_unchanged_by_rescoring():
+    """The frozen run's raw results rescore to the scores committed with that run."""
+    import hashlib
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "score_independent.py"), "--run", "v1"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    d = hashlib.sha256((ROOT / "results" / "independent" / "v1" / "scores.csv").read_bytes()).hexdigest()
+    assert d == V1_SCORES_SHA256
 
 
 def test_paper_has_independent_section_and_versions():
     tex = (ROOT / "paper" / "paper.tex").read_text()
     assert "sec:gwapi" in tex and "numbers_independent" in tex
-    env = json.loads((ROOT / "results" / "independent" / "environment.json").read_text())
-    assert env["kube_server"] == "v1.31.0" and env["egctl"] == "v1.2.1"
+    for run in ("v1", "v2"):
+        env = json.loads((ROOT / "results" / "independent" / run / "environment.json").read_text())
+        assert env["kube_server"] == "v1.31.0" and env["egctl"] == "v1.2.1"

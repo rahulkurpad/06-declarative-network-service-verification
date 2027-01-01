@@ -17,11 +17,17 @@ To address the circularity of that benchmark, the paper adds an independent eval
 v1.2.1 conformance manifests: 21 faults written and labelled by the Gateway API project and 788 mutants whose fault
 classes come from the upstream condition reasons and CRD validation rules. The corpus was frozen before evaluation,
 and the verifier is compared there with Kubernetes API server admission and the open-source Envoy Gateway
-implementation. The verifier finds 9 of the 21 upstream faults, is blind to faults that need namespaces, reference
-grants or route kinds, and raises 11 false alarms where its semantics are stricter than Gateway API's.
+implementation. In that frozen run the verifier finds 9 of the 21 upstream faults, is blind to faults that need
+namespaces, reference grants or route kinds, and raises 11 false alarms where its semantics are stricter than Gateway
+API's. A revision, under a second freeze, follows the specification text for listener distinctness, wildcards,
+redirects, route attachment and reference grants: it removes the 11 false alarms and finds 14 of the 21. A layered
+checker for a subset of Gateway API, with schema, admission, reference and cross-resource layers, finds the rest, but
+it was written with the corpus in view and the paper says so; its schema and admission layers agree with the API
+server, including on held-out upstream examples. The paper makes no claim of Gateway API compliance.
 
 The limits are stated in the paper. The operators that apply the upstream fault classes and the translator to NSTL are
-the author's, nginx, HAProxy, Envoy and the Istio analyzer were not run, and no production configuration was used. Code, data, raw results and a reproduction script are released with the manuscript.
+the author's, nginx, HAProxy, Envoy and the Istio analyzer were not run, and no production configuration was used. Code, data, raw results and a reproduction script will be released in a public repository with a tagged version; the
+public copy is not yet published.
 
 The manuscript is original, is not under review elsewhere, and has no earlier publication. I used an AI coding assistant
 as described in the disclosure statement in the manuscript and in `DECLARATIONS.md`. I have no conflict of interest to

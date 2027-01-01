@@ -2,11 +2,9 @@
  "blind_reasons": [
   "Listener name must be unique within the Gateway",
   "ListenerReasonInvalidRouteKinds",
-  "ListenerReasonRefNotPermitted",
   "RequestRedirect filter must not be used together with backendRefs",
   "RouteReasonNoMatchingParent",
   "RouteReasonNotAllowedByListeners",
-  "RouteReasonRefNotPermitted",
   "tls must not be specified for protocols ['HTTP', 'TCP', 'UDP']"
  ],
  "checkers": [
@@ -17,7 +15,13 @@
   "translator",
   "admission",
   "admission_or_nstl38",
-  "egctl"
+  "egctl",
+  "gw_schema",
+  "gw_admission",
+  "gw_refs",
+  "gw_semantic",
+  "gwsem",
+  "gwsem_or_nstl38"
  ],
  "counts": {
   "by_source": {
@@ -42,25 +46,30 @@
  "environment": {
   "admission_objects": 760,
   "cel_messages": 59,
+  "cpu_count": 10,
   "cryptography": "51.0.1",
   "egctl": "v1.2.1",
   "etcd": "etcd Version: 3.5.15",
-  "evaluated_utc": "2026-12-24T20:22:49Z",
+  "evaluated_utc": "2026-12-30T05:50:07Z",
   "extension_rules": [
    "LB007",
    "LB008",
    "RT008"
   ],
   "freeze_utc": "2026-12-24T20:14:52Z",
+  "freeze_v2_utc": "2026-12-30T05:36:19Z",
   "gateway_api": "v1.2.1",
   "jsonschema": "4.26.0",
   "kube_apiserver": "Kubernetes v1.31.0",
   "kube_server": "v1.31.0",
   "kubectl": "v1.31.0",
+  "load_average_1m": 416.0,
   "platform": "macOS-26.7.5-arm64-arm-64bit-Mach-O",
   "python": "3.13.13",
   "pyyaml": "6.0.5",
-  "runtime_s": 264.9
+  "revision": 2,
+  "runtime_s": 692.2,
+  "timing_note": "per-case times in timing.csv are process CPU time, except egctl (wall clock)"
  },
  "false_alarms": {
   "admission": {
@@ -70,17 +79,9 @@
    "n": 246
   },
   "admission_or_nstl38": {
-   "by_source": {
-    "upstream-base": 1,
-    "upstream-negative": 1,
-    "upstream-positive": 9
-   },
-   "details": {
-    "LB007": 5,
-    "RT007": 4,
-    "RT008": 2
-   },
-   "flagged": 11,
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
    "n": 246
   },
   "egctl": {
@@ -94,28 +95,52 @@
    "flagged": 5,
    "n": 246
   },
+  "gw_admission": {
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
+   "n": 246
+  },
+  "gw_refs": {
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
+   "n": 246
+  },
+  "gw_schema": {
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
+   "n": 246
+  },
+  "gw_semantic": {
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
+   "n": 246
+  },
+  "gwsem": {
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
+   "n": 246
+  },
+  "gwsem_or_nstl38": {
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
+   "n": 246
+  },
   "nstl35": {
-   "by_source": {
-    "upstream-positive": 4
-   },
-   "details": {
-    "RT007": 4
-   },
-   "flagged": 4,
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
    "n": 246
   },
   "nstl38": {
-   "by_source": {
-    "upstream-base": 1,
-    "upstream-negative": 1,
-    "upstream-positive": 9
-   },
-   "details": {
-    "LB007": 5,
-    "RT007": 4,
-    "RT008": 2
-   },
-   "flagged": 11,
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
    "n": 246
   },
   "nstl_schema": {
@@ -125,17 +150,9 @@
    "n": 246
   },
   "nstl_semantic": {
-   "by_source": {
-    "upstream-base": 1,
-    "upstream-negative": 1,
-    "upstream-positive": 9
-   },
-   "details": {
-    "LB007": 5,
-    "RT007": 4,
-    "RT008": 2
-   },
-   "flagged": 11,
+   "by_source": {},
+   "details": {},
+   "flagged": 0,
    "n": 246
   },
   "translator": {
@@ -144,6 +161,59 @@
    "flagged": 0,
    "n": 246
   }
+ },
+ "gw_false_alarm_objects": [],
+ "gw_rule_coverage": {
+  "fired_anywhere": {
+   "GA001": 265,
+   "GR001": 53,
+   "GR002": 56,
+   "GR003": 53,
+   "GR004": 47,
+   "GR010": 6,
+   "GR011": 2,
+   "GR012": 6,
+   "GR013": 1,
+   "GS001": 109,
+   "GS002": 41,
+   "GT001": 43,
+   "GT002": 39,
+   "GT004": 4,
+   "GT010": 367,
+   "GT011": 85,
+   "GT012": 11
+  },
+  "fired_on_matched_faults": {
+   "GA001": 264,
+   "GR001": 53,
+   "GR002": 55,
+   "GR003": 53,
+   "GR004": 41,
+   "GR010": 6,
+   "GR011": 2,
+   "GR012": 6,
+   "GR013": 1,
+   "GS001": 109,
+   "GS002": 41,
+   "GT001": 43,
+   "GT002": 39,
+   "GT004": 4,
+   "GT010": 84,
+   "GT011": 37,
+   "GT012": 10
+  },
+  "n_rules": 19,
+  "never_fired": [
+   "GS003",
+   "GT003"
+  ]
+ },
+ "gw_vs_apiserver": {
+  "apiserver_only": 0,
+  "both_admit": 5301,
+  "both_reject": 374,
+  "disagreements": [],
+  "gwsem_only": 0
  },
  "labels_dropped_absent_object": 41,
  "mutant_overall": {
@@ -190,23 +260,23 @@
      "ops_none": 0
     },
     "status": {
-     "flag": 0.4241,
-     "match": 0.4096,
+     "flag": 0.5301,
+     "match": 0.5301,
      "n": 415,
-     "op_mean_flag": 0.5219,
+     "op_mean_flag": 0.5898,
      "ops": 14,
-     "ops_all": 3,
-     "ops_none": 5
+     "ops_all": 5,
+     "ops_none": 4
     }
    },
    "ci_bases": [
-    0.6667,
-    0.7232
+    0.713,
+    0.7878
    ],
-   "dep": 87,
+   "dep": 132,
    "dep_relevant": 0,
-   "flag": 0.6967,
-   "match": 0.6891,
+   "flag": 0.7525,
+   "match": 0.7525,
    "n": 788
   },
   "egctl": {
@@ -240,66 +310,252 @@
    "match": 0.8832,
    "n": 728
   },
+  "gw_admission": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.7078,
+     "match": 0.7078,
+     "n": 373,
+     "op_mean_flag": 0.6,
+     "ops": 10,
+     "ops_all": 6,
+     "ops_none": 4
+    },
+    "status": {
+     "flag": 0.0024,
+     "match": 0.0,
+     "n": 415,
+     "op_mean_flag": 0.0017,
+     "ops": 14,
+     "ops_all": 0,
+     "ops_none": 13
+    }
+   },
+   "ci_bases": [
+    0.3203,
+    0.353
+   ],
+   "dep": 0,
+   "dep_relevant": 0,
+   "flag": 0.3363,
+   "match": 0.335,
+   "n": 788
+  },
+  "gw_refs": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.0,
+     "match": 0.0,
+     "n": 373,
+     "op_mean_flag": 0.0,
+     "ops": 10,
+     "ops_all": 0,
+     "ops_none": 10
+    },
+    "status": {
+     "flag": 0.494,
+     "match": 0.4916,
+     "n": 415,
+     "op_mean_flag": 0.4286,
+     "ops": 14,
+     "ops_all": 6,
+     "ops_none": 8
+    }
+   },
+   "ci_bases": [
+    0.2338,
+    0.2845
+   ],
+   "dep": 0,
+   "dep_relevant": 0,
+   "flag": 0.2602,
+   "match": 0.2589,
+   "n": 788
+  },
+  "gw_schema": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.4021,
+     "match": 0.2922,
+     "n": 373,
+     "op_mean_flag": 0.5,
+     "ops": 10,
+     "ops_all": 5,
+     "ops_none": 5
+    },
+    "status": {
+     "flag": 0.0,
+     "match": 0.0,
+     "n": 415,
+     "op_mean_flag": 0.0,
+     "ops": 14,
+     "ops_all": 0,
+     "ops_none": 14
+    }
+   },
+   "ci_bases": [
+    0.1789,
+    0.2014
+   ],
+   "dep": 0,
+   "dep_relevant": 0,
+   "flag": 0.1904,
+   "match": 0.1383,
+   "n": 788
+  },
+  "gw_semantic": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.0,
+     "match": 0.0,
+     "n": 373,
+     "op_mean_flag": 0.0,
+     "ops": 10,
+     "ops_all": 0,
+     "ops_none": 10
+    },
+    "status": {
+     "flag": 0.5036,
+     "match": 0.5036,
+     "n": 415,
+     "op_mean_flag": 0.5697,
+     "ops": 14,
+     "ops_all": 7,
+     "ops_none": 6
+    }
+   },
+   "ci_bases": [
+    0.2429,
+    0.29
+   ],
+   "dep": 0,
+   "dep_relevant": 0,
+   "flag": 0.2652,
+   "match": 0.2652,
+   "n": 788
+  },
+  "gwsem": {
+   "by_layer": {
+    "admission": {
+     "flag": 1.0,
+     "match": 1.0,
+     "n": 373,
+     "op_mean_flag": 1.0,
+     "ops": 10,
+     "ops_all": 10,
+     "ops_none": 0
+    },
+    "status": {
+     "flag": 1.0,
+     "match": 0.9952,
+     "n": 415,
+     "op_mean_flag": 1.0,
+     "ops": 14,
+     "ops_all": 14,
+     "ops_none": 0
+    }
+   },
+   "ci_bases": [
+    1.0,
+    1.0
+   ],
+   "dep": 0,
+   "dep_relevant": 0,
+   "flag": 1.0,
+   "match": 0.9975,
+   "n": 788
+  },
+  "gwsem_or_nstl38": {
+   "by_layer": {
+    "admission": {
+     "flag": 1.0,
+     "match": 1.0,
+     "n": 373,
+     "op_mean_flag": 1.0,
+     "ops": 10,
+     "ops_all": 10,
+     "ops_none": 0
+    },
+    "status": {
+     "flag": 1.0,
+     "match": 0.9976,
+     "n": 415,
+     "op_mean_flag": 1.0,
+     "ops": 14,
+     "ops_all": 14,
+     "ops_none": 0
+    }
+   },
+   "ci_bases": [
+    1.0,
+    1.0
+   ],
+   "dep": 0,
+   "dep_relevant": 0,
+   "flag": 1.0,
+   "match": 0.9987,
+   "n": 788
+  },
   "nstl35": {
    "by_layer": {
     "admission": {
-     "flag": 0.4987,
+     "flag": 0.4745,
      "match": 0.4718,
      "n": 373,
-     "op_mean_flag": 0.5539,
+     "op_mean_flag": 0.5363,
      "ops": 10,
      "ops_all": 2,
      "ops_none": 3
     },
     "status": {
-     "flag": 0.3325,
-     "match": 0.3133,
+     "flag": 0.4313,
+     "match": 0.412,
      "n": 415,
-     "op_mean_flag": 0.4036,
-     "ops": 14,
-     "ops_all": 3,
-     "ops_none": 7
-    }
-   },
-   "ci_bases": [
-    0.3534,
-    0.4631
-   ],
-   "dep": 101,
-   "dep_relevant": 64,
-   "flag": 0.4112,
-   "match": 0.3883,
-   "n": 788
-  },
-  "nstl38": {
-   "by_layer": {
-    "admission": {
-     "flag": 0.5791,
-     "match": 0.5523,
-     "n": 373,
-     "op_mean_flag": 0.6271,
-     "ops": 10,
-     "ops_all": 2,
-     "ops_none": 2
-    },
-    "status": {
-     "flag": 0.4217,
-     "match": 0.4072,
-     "n": 415,
-     "op_mean_flag": 0.5202,
+     "op_mean_flag": 0.4599,
      "ops": 14,
      "ops_all": 3,
      "ops_none": 6
     }
    },
    "ci_bases": [
-    0.4446,
-    0.5432
+    0.3895,
+    0.5105
    ],
-   "dep": 166,
-   "dep_relevant": 72,
-   "flag": 0.4962,
-   "match": 0.4759,
+   "dep": 137,
+   "dep_relevant": 100,
+   "flag": 0.4518,
+   "match": 0.4404,
+   "n": 788
+  },
+  "nstl38": {
+   "by_layer": {
+    "admission": {
+     "flag": 0.5845,
+     "match": 0.5818,
+     "n": 373,
+     "op_mean_flag": 0.6363,
+     "ops": 10,
+     "ops_all": 3,
+     "ops_none": 2
+    },
+    "status": {
+     "flag": 0.5277,
+     "match": 0.5277,
+     "n": 415,
+     "op_mean_flag": 0.5881,
+     "ops": 14,
+     "ops_all": 5,
+     "ops_none": 5
+    }
+   },
+   "ci_bases": [
+    0.4928,
+    0.6103
+   ],
+   "dep": 208,
+   "dep_relevant": 109,
+   "flag": 0.5546,
+   "match": 0.5533,
    "n": 788
   },
   "nstl_schema": {
@@ -327,8 +583,8 @@
     0.1959,
     0.2487
    ],
-   "dep": 41,
-   "dep_relevant": 7,
+   "dep": 44,
+   "dep_relevant": 10,
    "flag": 0.2234,
    "match": 0.2234,
    "n": 788
@@ -336,32 +592,32 @@
   "nstl_semantic": {
    "by_layer": {
     "admission": {
-     "flag": 0.1126,
-     "match": 0.0804,
+     "flag": 0.118,
+     "match": 0.1099,
      "n": 373,
-     "op_mean_flag": 0.1128,
+     "op_mean_flag": 0.122,
      "ops": 10,
-     "ops_all": 0,
+     "ops_all": 1,
      "ops_none": 7
     },
     "status": {
-     "flag": 0.4217,
-     "match": 0.4072,
+     "flag": 0.5277,
+     "match": 0.5277,
      "n": 415,
-     "op_mean_flag": 0.5202,
+     "op_mean_flag": 0.5881,
      "ops": 14,
-     "ops_all": 3,
-     "ops_none": 6
+     "ops_all": 5,
+     "ops_none": 5
     }
    },
    "ci_bases": [
-    0.2439,
-    0.3062
+    0.2935,
+    0.3706
    ],
-   "dep": 126,
-   "dep_relevant": 65,
-   "flag": 0.2754,
-   "match": 0.2525,
+   "dep": 165,
+   "dep_relevant": 99,
+   "flag": 0.3338,
+   "match": 0.3299,
    "n": 788
   },
   "translator": {
@@ -376,83 +632,27 @@
      "ops_none": 10
     },
     "status": {
-     "flag": 0.1976,
-     "match": 0.1976,
+     "flag": 0.2819,
+     "match": 0.2819,
      "n": 415,
-     "op_mean_flag": 0.1429,
+     "op_mean_flag": 0.2857,
      "ops": 14,
-     "ops_all": 2,
-     "ops_none": 12
+     "ops_all": 4,
+     "ops_none": 10
     }
    },
    "ci_bases": [
-    0.0959,
-    0.1128
+    0.1375,
+    0.1618
    ],
    "dep": 0,
    "dep_relevant": 0,
-   "flag": 0.1041,
-   "match": 0.1041,
+   "flag": 0.1485,
+   "match": 0.1485,
    "n": 788
   }
  },
- "nstl_false_alarm_objects": [
-  {
-   "labels": 1,
-   "object": "Gateway/gateway-conformance-infra/same-namespace-with-https-listener",
-   "rules": "LB007"
-  },
-  {
-   "labels": 1,
-   "object": "Gateway/gateway-conformance-infra/http-listener-isolation",
-   "rules": "LB007"
-  },
-  {
-   "labels": 1,
-   "object": "Gateway/gateway-conformance-infra/http-listener-isolation-with-hostname-intersection",
-   "rules": "LB007"
-  },
-  {
-   "labels": 1,
-   "object": "HTTPRoute/gateway-conformance-infra/attaches-to-wildcard-example-com-with-hostname-intersection",
-   "rules": "RT008"
-  },
-  {
-   "labels": 1,
-   "object": "HTTPRoute/gateway-conformance-infra/specific-host-matches-listener-wildcard-host",
-   "rules": "RT008"
-  },
-  {
-   "labels": 1,
-   "object": "Gateway/gateway-conformance-infra/httproute-listener-hostname-matching",
-   "rules": "LB007"
-  },
-  {
-   "labels": 1,
-   "object": "Gateway/gateway-conformance-infra/httproute-listener-port-matching",
-   "rules": "LB007"
-  },
-  {
-   "labels": 1,
-   "object": "HTTPRoute/gateway-conformance-infra/http-route-for-listener-on-port-80",
-   "rules": "RT007"
-  },
-  {
-   "labels": 1,
-   "object": "HTTPRoute/gateway-conformance-infra/http-route-for-listener-on-port-8080",
-   "rules": "RT007"
-  },
-  {
-   "labels": 1,
-   "object": "HTTPRoute/gateway-conformance-infra/http-route-for-listener-on-port-443",
-   "rules": "RT007"
-  },
-  {
-   "labels": 1,
-   "object": "HTTPRoute/gateway-conformance-infra/redirect-scheme",
-   "rules": "RT007"
-  }
- ],
+ "nstl_false_alarm_objects": [],
  "per_operator": {
   "GW-BACKEND-INVALID-KIND": {
    "admission": {
@@ -468,6 +668,42 @@
     "n": 52
    },
    "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gwsem_or_nstl38": {
     "dep": 0,
     "flag": 1.0,
     "match": 1.0,
@@ -518,7 +754,7 @@
     "n": 52
    },
    "admission_or_nstl38": {
-    "dep": 0,
+    "dep": 1,
     "flag": 0.8269,
     "match": 0.8269,
     "n": 52
@@ -529,16 +765,52 @@
     "match": 0.9808,
     "n": 52
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 0.9808,
+    "n": 52
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 0.9808,
+    "n": 52
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
    "layer": "status",
    "n": 52,
    "nstl35": {
-    "dep": 0,
+    "dep": 1,
     "flag": 0.8269,
     "match": 0.8269,
     "n": 52
    },
    "nstl38": {
-    "dep": 0,
+    "dep": 1,
     "flag": 0.8269,
     "match": 0.8269,
     "n": 52
@@ -555,7 +827,7 @@
     "n": 52
    },
    "nstl_semantic": {
-    "dep": 0,
+    "dep": 1,
     "flag": 0.8269,
     "match": 0.8269,
     "n": 52
@@ -582,6 +854,42 @@
     "n": 52
    },
    "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gwsem_or_nstl38": {
     "dep": 0,
     "flag": 1.0,
     "match": 1.0,
@@ -632,9 +940,9 @@
     "n": 52
    },
    "admission_or_nstl38": {
-    "dep": 0,
-    "flag": 0.0,
-    "match": 0.0,
+    "dep": 41,
+    "flag": 0.7885,
+    "match": 0.7885,
     "n": 52
    },
    "egctl": {
@@ -643,21 +951,59 @@
     "match": null,
     "n": 0
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
    "layer": "status",
    "n": 52,
    "nstl35": {
-    "dep": 0,
-    "flag": 0.0,
-    "match": 0.0,
+    "dep": 41,
+    "flag": 0.7885,
+    "match": 0.7885,
     "n": 52
    },
    "nstl38": {
-    "dep": 0,
-    "flag": 0.0,
-    "match": 0.0,
+    "dep": 41,
+    "flag": 0.7885,
+    "match": 0.7885,
     "n": 52
    },
-   "nstl_rules_mapped": [],
+   "nstl_rules_mapped": [
+    "LB002"
+   ],
    "nstl_schema": {
     "dep": 0,
     "flag": 0.0,
@@ -665,9 +1011,9 @@
     "n": 52
    },
    "nstl_semantic": {
-    "dep": 0,
-    "flag": 0.0,
-    "match": 0.0,
+    "dep": 41,
+    "flag": 0.7885,
+    "match": 0.7885,
     "n": 52
    },
    "reason": "RouteReasonRefNotPermitted",
@@ -695,6 +1041,42 @@
     "dep": 0,
     "flag": 0.0,
     "match": 0.0,
+    "n": 41
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 41
    },
    "layer": "status",
@@ -748,6 +1130,42 @@
     "n": 52
    },
    "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 52
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 52
+   },
+   "gwsem_or_nstl38": {
     "dep": 0,
     "flag": 1.0,
     "match": 1.0,
@@ -809,6 +1227,42 @@
     "match": null,
     "n": 0
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
    "layer": "status",
    "n": 4,
    "nstl35": {
@@ -865,6 +1319,42 @@
     "match": null,
     "n": 0
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
    "layer": "status",
    "n": 4,
    "nstl35": {
@@ -910,15 +1400,51 @@
     "n": 9
    },
    "admission_or_nstl38": {
-    "dep": 8,
-    "flag": 0.8889,
-    "match": 0.8889,
+    "dep": 9,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 9
    },
    "egctl": {
     "dep": 0,
     "flag": 0.8889,
     "match": 0.8889,
+    "n": 9
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 9
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 9
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 9
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 9
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 9
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 9
    },
    "layer": "status",
@@ -930,9 +1456,9 @@
     "n": 9
    },
    "nstl38": {
-    "dep": 8,
-    "flag": 0.8889,
-    "match": 0.8889,
+    "dep": 9,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 9
    },
    "nstl_rules_mapped": [
@@ -945,9 +1471,9 @@
     "n": 9
    },
    "nstl_semantic": {
-    "dep": 8,
-    "flag": 0.8889,
-    "match": 0.8889,
+    "dep": 9,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 9
    },
    "reason": "RouteReasonNoMatchingListenerHostname",
@@ -975,6 +1501,42 @@
     "dep": 0,
     "flag": 0.0,
     "match": 0.0,
+    "n": 4
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 4
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 4
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 4
    },
    "layer": "status",
@@ -1033,6 +1595,42 @@
     "match": 1.0,
     "n": 41
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
    "layer": "admission",
    "n": 41,
    "nstl35": {
@@ -1042,9 +1640,9 @@
     "n": 41
    },
    "nstl38": {
-    "dep": 28,
-    "flag": 0.7317,
-    "match": 0.7317,
+    "dep": 31,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 41
    },
    "nstl_rules_mapped": [
@@ -1057,9 +1655,9 @@
     "n": 41
    },
    "nstl_semantic": {
-    "dep": 28,
-    "flag": 0.7317,
-    "match": 0.7317,
+    "dep": 31,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 41
    },
    "reason": "Combination of port, protocol and hostname must be unique for each listener",
@@ -1089,16 +1687,52 @@
     "match": 1.0,
     "n": 10
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 10
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 10
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 10
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 10
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 10
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 10
+   },
    "layer": "admission",
    "n": 10,
    "nstl35": {
-    "dep": 3,
+    "dep": 4,
     "flag": 1.0,
     "match": 1.0,
     "n": 10
    },
    "nstl38": {
-    "dep": 3,
+    "dep": 4,
     "flag": 1.0,
     "match": 1.0,
     "n": 10
@@ -1107,7 +1741,7 @@
     "SCH001"
    ],
    "nstl_schema": {
-    "dep": 3,
+    "dep": 4,
     "flag": 1.0,
     "match": 1.0,
     "n": 10
@@ -1143,6 +1777,42 @@
     "dep": 0,
     "flag": 0.9024,
     "match": 0.9024,
+    "n": 41
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 41
    },
    "layer": "status",
@@ -1194,6 +1864,42 @@
     "n": 41
    },
    "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gwsem_or_nstl38": {
     "dep": 0,
     "flag": 1.0,
     "match": 1.0,
@@ -1253,16 +1959,52 @@
     "match": 1.0,
     "n": 41
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
    "layer": "admission",
    "n": 41,
    "nstl35": {
-    "dep": 31,
+    "dep": 33,
     "flag": 1.0,
     "match": 1.0,
     "n": 41
    },
    "nstl38": {
-    "dep": 31,
+    "dep": 33,
     "flag": 1.0,
     "match": 1.0,
     "n": 41
@@ -1271,7 +2013,7 @@
     "SCH001"
    ],
    "nstl_schema": {
-    "dep": 31,
+    "dep": 33,
     "flag": 1.0,
     "match": 1.0,
     "n": 41
@@ -1298,15 +2040,51 @@
     "n": 39
    },
    "admission_or_nstl38": {
-    "dep": 30,
-    "flag": 0.9487,
-    "match": 0.7949,
+    "dep": 32,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 39
    },
    "egctl": {
     "dep": 0,
     "flag": 1.0,
     "match": 0.2051,
+    "n": 39
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 39
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 39
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 39
    },
    "layer": "status",
@@ -1318,9 +2096,9 @@
     "n": 39
    },
    "nstl38": {
-    "dep": 30,
-    "flag": 0.9487,
-    "match": 0.7949,
+    "dep": 32,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 39
    },
    "nstl_rules_mapped": [
@@ -1333,9 +2111,9 @@
     "n": 39
    },
    "nstl_semantic": {
-    "dep": 30,
-    "flag": 0.9487,
-    "match": 0.7949,
+    "dep": 32,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 39
    },
    "reason": "ListenerReasonProtocolConflict",
@@ -1363,6 +2141,42 @@
     "dep": 0,
     "flag": 1.0,
     "match": 1.0,
+    "n": 41
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0244,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.9756,
+    "match": 0.9756,
+    "n": 41
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 0.9756,
+    "n": 41
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 0.9756,
     "n": 41
    },
    "layer": "status",
@@ -1419,6 +2233,42 @@
     "match": 1.0,
     "n": 41
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 41
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 41
+   },
    "layer": "status",
    "n": 41,
    "nstl35": {
@@ -1468,6 +2318,42 @@
     "n": 40
    },
    "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 40
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 40
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 40
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 40
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 40
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 40
+   },
+   "gwsem_or_nstl38": {
     "dep": 0,
     "flag": 1.0,
     "match": 1.0,
@@ -1529,17 +2415,53 @@
     "match": 1.0,
     "n": 51
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 51
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 51
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 51
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 51
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 51
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 51
+   },
    "layer": "admission",
    "n": 51,
    "nstl35": {
-    "dep": 10,
-    "flag": 0.1961,
+    "dep": 1,
+    "flag": 0.0196,
     "match": 0.0,
     "n": 51
    },
    "nstl38": {
-    "dep": 10,
-    "flag": 0.1961,
+    "dep": 1,
+    "flag": 0.0196,
     "match": 0.0,
     "n": 51
    },
@@ -1551,8 +2473,8 @@
     "n": 51
    },
    "nstl_semantic": {
-    "dep": 10,
-    "flag": 0.1961,
+    "dep": 1,
+    "flag": 0.0196,
     "match": 0.0,
     "n": 51
    },
@@ -1578,6 +2500,42 @@
     "n": 6
    },
    "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 6
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 6
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 6
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 6
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 6
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 6
+   },
+   "gwsem_or_nstl38": {
     "dep": 0,
     "flag": 1.0,
     "match": 1.0,
@@ -1639,6 +2597,42 @@
     "match": 0.9412,
     "n": 34
    },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 34
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 34
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 34
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 34
+   },
    "layer": "status",
    "n": 34,
    "nstl35": {
@@ -1669,8 +2663,8 @@
    "reason": "RouteReasonNotAllowedByListeners",
    "translator": {
     "dep": 0,
-    "flag": 0.0,
-    "match": 0.0,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 34
    }
   },
@@ -1691,6 +2685,42 @@
     "dep": 0,
     "flag": 0.0,
     "match": 0.0,
+    "n": 1
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 1
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 1
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 1
+   },
+   "gwsem_or_nstl38": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 1
    },
    "layer": "status",
@@ -1723,8 +2753,8 @@
    "reason": "RouteReasonNotAllowedByListeners",
    "translator": {
     "dep": 0,
-    "flag": 0.0,
-    "match": 0.0,
+    "flag": 1.0,
+    "match": 1.0,
     "n": 1
    }
   },
@@ -1742,6 +2772,42 @@
     "n": 39
    },
    "egctl": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 39
+   },
+   "gw_admission": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 39
+   },
+   "gw_refs": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "gw_schema": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "gw_semantic": {
+    "dep": 0,
+    "flag": 0.0,
+    "match": 0.0,
+    "n": 39
+   },
+   "gwsem": {
+    "dep": 0,
+    "flag": 1.0,
+    "match": 1.0,
+    "n": 39
+   },
+   "gwsem_or_nstl38": {
     "dep": 0,
     "flag": 1.0,
     "match": 1.0,
@@ -1785,24 +2851,23 @@
  },
  "rule_coverage": {
   "fired_anywhere": {
-   "LB002": 87,
-   "LB007": 1169,
+   "LB002": 131,
+   "LB007": 80,
    "RT001": 1,
    "RT005": 1,
-   "RT007": 118,
-   "RT008": 50,
+   "RT008": 11,
    "SCH001": 2143,
    "TL002": 11,
-   "TL004": 17,
+   "TL004": 19,
    "TL005": 40
   },
   "fired_on_matched_faults": {
-   "LB002": 87,
-   "LB007": 61,
-   "RT008": 9,
+   "LB002": 131,
+   "LB007": 80,
+   "RT008": 10,
    "SCH001": 176,
-   "TL002": 4,
-   "TL004": 17,
+   "TL002": 10,
+   "TL004": 19,
    "TL005": 34
   },
   "masked": [
@@ -1834,10 +2899,55 @@
    "RT002",
    "RT003",
    "RT006",
+   "RT007",
    "TL003",
    "TL006",
    "TL007"
   ]
+ },
+ "run": "v2",
+ "timing": {
+  "egctl_wall_s": {
+   "median_ms": 1929.5,
+   "p95_ms": 3537.75,
+   "total_s": 2076.78
+  },
+  "gw_admission_s": {
+   "median_ms": 0.464,
+   "p95_ms": 1.243,
+   "total_s": 0.53
+  },
+  "gw_refs_s": {
+   "median_ms": 0.615,
+   "p95_ms": 1.429,
+   "total_s": 0.78
+  },
+  "gw_schema_s": {
+   "median_ms": 1.345,
+   "p95_ms": 2.929,
+   "total_s": 1.84
+  },
+  "gw_semantic_s": {
+   "median_ms": 0.016,
+   "p95_ms": 0.049,
+   "total_s": 0.02
+  },
+  "gwsem_all_layers": {
+   "median_ms": 2.53,
+   "p95_ms": 4.975,
+   "total_s": 3.17
+  },
+  "nstl_verify_s": {
+   "median_ms": 3.147,
+   "p95_ms": 6.269,
+   "total_s": 3.46
+  },
+  "objects_per_case_median": 37.0,
+  "translate_s": {
+   "median_ms": 0.339,
+   "p95_ms": 0.762,
+   "total_s": 0.37
+  }
  },
  "upstream_by_reason": {
   "ListenerReasonInvalidCertificateRef": {
@@ -1855,6 +2965,36 @@
     "flagged": 0,
     "matched": 0,
     "n": 0
+   },
+   "gw_admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 4
+   },
+   "gw_refs": {
+    "flagged": 4,
+    "matched": 4,
+    "n": 4
+   },
+   "gw_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 4
+   },
+   "gw_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 4
+   },
+   "gwsem": {
+    "flagged": 4,
+    "matched": 4,
+    "n": 4
+   },
+   "gwsem_or_nstl38": {
+    "flagged": 4,
+    "matched": 4,
+    "n": 4
    },
    "nstl35": {
     "flagged": 4,
@@ -1898,6 +3038,36 @@
     "matched": 2,
     "n": 2
    },
+   "gw_admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "gw_refs": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "gw_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "gw_semantic": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "gwsem": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "gwsem_or_nstl38": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
    "nstl35": {
     "flagged": 0,
     "matched": 0,
@@ -1931,8 +3101,8 @@
     "n": 2
    },
    "admission_or_nstl38": {
-    "flagged": 0,
-    "matched": 0,
+    "flagged": 2,
+    "matched": 2,
     "n": 2
    },
    "egctl": {
@@ -1940,14 +3110,44 @@
     "matched": 0,
     "n": 0
    },
-   "nstl35": {
+   "gw_admission": {
     "flagged": 0,
     "matched": 0,
     "n": 2
    },
-   "nstl38": {
+   "gw_refs": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "gw_schema": {
     "flagged": 0,
     "matched": 0,
+    "n": 2
+   },
+   "gw_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "gwsem": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "gwsem_or_nstl38": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "nstl35": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "nstl38": {
+    "flagged": 2,
+    "matched": 2,
     "n": 2
    },
    "nstl_schema": {
@@ -1956,8 +3156,8 @@
     "n": 2
    },
    "nstl_semantic": {
-    "flagged": 0,
-    "matched": 0,
+    "flagged": 2,
+    "matched": 2,
     "n": 2
    },
    "translator": {
@@ -1981,6 +3181,36 @@
     "flagged": 0,
     "matched": 0,
     "n": 0
+   },
+   "gw_admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_refs": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gw_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gwsem": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gwsem_or_nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
    },
    "nstl35": {
     "flagged": 1,
@@ -2020,6 +3250,36 @@
     "n": 1
    },
    "egctl": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gw_admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_refs": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gw_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gwsem": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gwsem_or_nstl38": {
     "flagged": 1,
     "matched": 1,
     "n": 1
@@ -2066,6 +3326,36 @@
     "matched": 1,
     "n": 1
    },
+   "gw_admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_refs": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gw_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gwsem": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gwsem_or_nstl38": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
    "nstl35": {
     "flagged": 1,
     "matched": 1,
@@ -2104,6 +3394,36 @@
     "n": 1
    },
    "egctl": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gw_admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_refs": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_semantic": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gwsem": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gwsem_or_nstl38": {
     "flagged": 1,
     "matched": 1,
     "n": 1
@@ -2150,6 +3470,36 @@
     "matched": 3,
     "n": 3
    },
+   "gw_admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "gw_refs": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "gw_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "gw_semantic": {
+    "flagged": 3,
+    "matched": 3,
+    "n": 3
+   },
+   "gwsem": {
+    "flagged": 3,
+    "matched": 3,
+    "n": 3
+   },
+   "gwsem_or_nstl38": {
+    "flagged": 3,
+    "matched": 3,
+    "n": 3
+   },
    "nstl35": {
     "flagged": 0,
     "matched": 0,
@@ -2192,6 +3542,36 @@
     "matched": 2,
     "n": 2
    },
+   "gw_admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "gw_refs": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "gw_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 2
+   },
+   "gw_semantic": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "gwsem": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
+   "gwsem_or_nstl38": {
+    "flagged": 2,
+    "matched": 2,
+    "n": 2
+   },
    "nstl35": {
     "flagged": 0,
     "matched": 0,
@@ -2213,8 +3593,8 @@
     "n": 2
    },
    "translator": {
-    "flagged": 0,
-    "matched": 0,
+    "flagged": 2,
+    "matched": 2,
     "n": 2
    }
   },
@@ -2225,8 +3605,8 @@
     "n": 3
    },
    "admission_or_nstl38": {
-    "flagged": 0,
-    "matched": 0,
+    "flagged": 3,
+    "matched": 3,
     "n": 3
    },
    "egctl": {
@@ -2234,14 +3614,44 @@
     "matched": 0,
     "n": 0
    },
-   "nstl35": {
+   "gw_admission": {
     "flagged": 0,
     "matched": 0,
     "n": 3
    },
-   "nstl38": {
+   "gw_refs": {
+    "flagged": 3,
+    "matched": 3,
+    "n": 3
+   },
+   "gw_schema": {
     "flagged": 0,
     "matched": 0,
+    "n": 3
+   },
+   "gw_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 3
+   },
+   "gwsem": {
+    "flagged": 3,
+    "matched": 3,
+    "n": 3
+   },
+   "gwsem_or_nstl38": {
+    "flagged": 3,
+    "matched": 3,
+    "n": 3
+   },
+   "nstl35": {
+    "flagged": 3,
+    "matched": 3,
+    "n": 3
+   },
+   "nstl38": {
+    "flagged": 3,
+    "matched": 3,
     "n": 3
    },
    "nstl_schema": {
@@ -2250,8 +3660,8 @@
     "n": 3
    },
    "nstl_semantic": {
-    "flagged": 0,
-    "matched": 0,
+    "flagged": 3,
+    "matched": 3,
     "n": 3
    },
    "translator": {
@@ -2272,6 +3682,36 @@
     "n": 1
    },
    "egctl": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gw_admission": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_refs": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gw_schema": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gw_semantic": {
+    "flagged": 0,
+    "matched": 0,
+    "n": 1
+   },
+   "gwsem": {
+    "flagged": 1,
+    "matched": 1,
+    "n": 1
+   },
+   "gwsem_or_nstl38": {
     "flagged": 1,
     "matched": 1,
     "n": 1
@@ -2308,6 +3748,12 @@
    "admission": 0,
    "admission_or_nstl38": 0,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 0,
+   "gw_schema": 0,
+   "gw_semantic": 1,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 0,
    "nstl38": 0,
    "nstl_schema": 0,
@@ -2320,6 +3766,12 @@
    "admission": 0,
    "admission_or_nstl38": 0,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 0,
+   "gw_schema": 0,
+   "gw_semantic": 1,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 0,
    "nstl38": 0,
    "nstl_schema": 0,
@@ -2332,6 +3784,12 @@
    "admission": 0,
    "admission_or_nstl38": 1,
    "egctl": null,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 1,
    "nstl38": 1,
    "nstl_schema": 0,
@@ -2344,6 +3802,12 @@
    "admission": 0,
    "admission_or_nstl38": 1,
    "egctl": null,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 1,
    "nstl38": 1,
    "nstl_schema": 0,
@@ -2356,6 +3820,12 @@
    "admission": 0,
    "admission_or_nstl38": 1,
    "egctl": null,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 1,
    "nstl38": 1,
    "nstl_schema": 0,
@@ -2368,6 +3838,12 @@
    "admission": 0,
    "admission_or_nstl38": 1,
    "egctl": null,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 1,
    "nstl38": 1,
    "nstl_schema": 0,
@@ -2378,24 +3854,36 @@
   },
   {
    "admission": 0,
-   "admission_or_nstl38": 0,
+   "admission_or_nstl38": 1,
    "egctl": null,
-   "nstl35": 0,
-   "nstl38": 0,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
+   "nstl35": 1,
+   "nstl38": 1,
    "nstl_schema": 0,
-   "nstl_semantic": 0,
+   "nstl_semantic": 1,
    "object": "Gateway/gateway-conformance-infra/gateway-secret-invalid-reference-grant",
    "reason": "ListenerReasonRefNotPermitted",
    "translator": 0
   },
   {
    "admission": 0,
-   "admission_or_nstl38": 0,
+   "admission_or_nstl38": 1,
    "egctl": null,
-   "nstl35": 0,
-   "nstl38": 0,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
+   "nstl35": 1,
+   "nstl38": 1,
    "nstl_schema": 0,
-   "nstl_semantic": 0,
+   "nstl_semantic": 1,
    "object": "Gateway/gateway-conformance-infra/gateway-secret-missing-reference-grant",
    "reason": "ListenerReasonRefNotPermitted",
    "translator": 0
@@ -2404,6 +3892,12 @@
    "admission": 0,
    "admission_or_nstl38": 1,
    "egctl": null,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 1,
    "nstl38": 1,
    "nstl_schema": 0,
@@ -2416,6 +3910,12 @@
    "admission": 0,
    "admission_or_nstl38": 1,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 1,
    "nstl38": 1,
    "nstl_schema": 0,
@@ -2428,18 +3928,30 @@
    "admission": 0,
    "admission_or_nstl38": 0,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 0,
+   "gw_schema": 0,
+   "gw_semantic": 1,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 0,
    "nstl38": 0,
    "nstl_schema": 0,
    "nstl_semantic": 0,
    "object": "HTTPRoute/gateway-conformance-infra/disallowed-kind",
    "reason": "RouteReasonNotAllowedByListeners",
-   "translator": 0
+   "translator": 1
   },
   {
    "admission": 0,
    "admission_or_nstl38": 1,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 0,
+   "gw_schema": 0,
+   "gw_semantic": 1,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 0,
    "nstl38": 1,
    "nstl_schema": 0,
@@ -2452,6 +3964,12 @@
    "admission": 0,
    "admission_or_nstl38": 1,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 1,
    "nstl38": 1,
    "nstl_schema": 0,
@@ -2462,12 +3980,18 @@
   },
   {
    "admission": 0,
-   "admission_or_nstl38": 0,
+   "admission_or_nstl38": 1,
    "egctl": null,
-   "nstl35": 0,
-   "nstl38": 0,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
+   "nstl35": 1,
+   "nstl38": 1,
    "nstl_schema": 0,
-   "nstl_semantic": 0,
+   "nstl_semantic": 1,
    "object": "HTTPRoute/gateway-conformance-infra/invalid-cross-namespace-backend-ref",
    "reason": "RouteReasonRefNotPermitted",
    "translator": 0
@@ -2476,18 +4000,30 @@
    "admission": 0,
    "admission_or_nstl38": 0,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 0,
+   "gw_schema": 0,
+   "gw_semantic": 1,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 0,
    "nstl38": 0,
    "nstl_schema": 0,
    "nstl_semantic": 0,
    "object": "HTTPRoute/gateway-conformance-web-backend/invalid-cross-namespace-parent-ref",
    "reason": "RouteReasonNotAllowedByListeners",
-   "translator": 0
+   "translator": 1
   },
   {
    "admission": 0,
    "admission_or_nstl38": 1,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 1,
    "nstl38": 1,
    "nstl_schema": 0,
@@ -2500,6 +4036,12 @@
    "admission": 0,
    "admission_or_nstl38": 0,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 0,
+   "gw_schema": 0,
+   "gw_semantic": 1,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 0,
    "nstl38": 0,
    "nstl_schema": 0,
@@ -2512,6 +4054,12 @@
    "admission": 0,
    "admission_or_nstl38": 0,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 0,
+   "gw_schema": 0,
+   "gw_semantic": 1,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 0,
    "nstl38": 0,
    "nstl_schema": 0,
@@ -2524,6 +4072,12 @@
    "admission": 0,
    "admission_or_nstl38": 0,
    "egctl": 1,
+   "gw_admission": 0,
+   "gw_refs": 0,
+   "gw_schema": 0,
+   "gw_semantic": 1,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
    "nstl35": 0,
    "nstl38": 0,
    "nstl_schema": 0,
@@ -2534,24 +4088,36 @@
   },
   {
    "admission": 0,
-   "admission_or_nstl38": 0,
+   "admission_or_nstl38": 1,
    "egctl": null,
-   "nstl35": 0,
-   "nstl38": 0,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
+   "nstl35": 1,
+   "nstl38": 1,
    "nstl_schema": 0,
-   "nstl_semantic": 0,
+   "nstl_semantic": 1,
    "object": "HTTPRoute/gateway-conformance-infra/reference-grant",
    "reason": "RouteReasonRefNotPermitted",
    "translator": 0
   },
   {
    "admission": 0,
-   "admission_or_nstl38": 0,
+   "admission_or_nstl38": 1,
    "egctl": null,
-   "nstl35": 0,
-   "nstl38": 0,
+   "gw_admission": 0,
+   "gw_refs": 1,
+   "gw_schema": 0,
+   "gw_semantic": 0,
+   "gwsem": 1,
+   "gwsem_or_nstl38": 1,
+   "nstl35": 1,
+   "nstl38": 1,
    "nstl_schema": 0,
-   "nstl_semantic": 0,
+   "nstl_semantic": 1,
    "object": "HTTPRoute/gateway-conformance-infra/invalid-reference-grant",
    "reason": "RouteReasonRefNotPermitted",
    "translator": 0
@@ -2567,10 +4133,10 @@
   },
   "admission_or_nstl38": {
    "dependent_relevant": 0,
-   "flagged": 9,
-   "matched": 9,
+   "flagged": 14,
+   "matched": 14,
    "n": 21,
-   "translator_dependent": 7
+   "translator_dependent": 12
   },
   "egctl": {
    "dependent_relevant": 0,
@@ -2579,19 +4145,61 @@
    "n": 11,
    "translator_dependent": 0
   },
-  "nstl35": {
-   "dependent_relevant": 4,
+  "gw_admission": {
+   "dependent_relevant": 0,
+   "flagged": 0,
+   "matched": 0,
+   "n": 21,
+   "translator_dependent": 0
+  },
+  "gw_refs": {
+   "dependent_relevant": 0,
+   "flagged": 13,
+   "matched": 13,
+   "n": 21,
+   "translator_dependent": 0
+  },
+  "gw_schema": {
+   "dependent_relevant": 0,
+   "flagged": 0,
+   "matched": 0,
+   "n": 21,
+   "translator_dependent": 0
+  },
+  "gw_semantic": {
+   "dependent_relevant": 0,
    "flagged": 8,
    "matched": 8,
    "n": 21,
-   "translator_dependent": 6
+   "translator_dependent": 0
+  },
+  "gwsem": {
+   "dependent_relevant": 0,
+   "flagged": 21,
+   "matched": 21,
+   "n": 21,
+   "translator_dependent": 0
+  },
+  "gwsem_or_nstl38": {
+   "dependent_relevant": 0,
+   "flagged": 21,
+   "matched": 21,
+   "n": 21,
+   "translator_dependent": 0
+  },
+  "nstl35": {
+   "dependent_relevant": 9,
+   "flagged": 13,
+   "matched": 13,
+   "n": 21,
+   "translator_dependent": 11
   },
   "nstl38": {
-   "dependent_relevant": 5,
-   "flagged": 9,
-   "matched": 9,
+   "dependent_relevant": 10,
+   "flagged": 14,
+   "matched": 14,
    "n": 21,
-   "translator_dependent": 7
+   "translator_dependent": 12
   },
   "nstl_schema": {
    "dependent_relevant": 0,
@@ -2601,16 +4209,16 @@
    "translator_dependent": 0
   },
   "nstl_semantic": {
-   "dependent_relevant": 5,
-   "flagged": 9,
-   "matched": 9,
+   "dependent_relevant": 10,
+   "flagged": 14,
+   "matched": 14,
    "n": 21,
-   "translator_dependent": 7
+   "translator_dependent": 12
   },
   "translator": {
    "dependent_relevant": 0,
-   "flagged": 3,
-   "matched": 3,
+   "flagged": 5,
+   "matched": 5,
    "n": 21,
    "translator_dependent": 0
   }

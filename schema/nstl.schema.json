@@ -174,7 +174,8 @@
               "properties": {
                 "scheme": {"enum": ["http", "https"]},
                 "host": {"$ref": "#/$defs/hostname"},
-                "path": {"$ref": "#/$defs/path_prefix"}
+                "path": {"$ref": "#/$defs/path_prefix"},
+                "external": {"type": "boolean"}
               }
             }
           }

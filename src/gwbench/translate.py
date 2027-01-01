@@ -4,13 +4,25 @@ The translator resolves references (which Gateway listener a parentRef selects, 
 Secret a certificateRef names) and copies values literally. It does not judge whether a value is valid; that is left
 to the checker. Every place where Gateway API and NSTL cannot say the same thing is logged as an event, and the
 evaluation marks a detection as translator-dependent when an event touched the detected object. The rules are listed
-in `docs/gateway_translation.md` and were fixed before the evaluation ran.
+in `docs/gateway_translation.md`.
+
+Revision 2 (after the first evaluation, see `data/independent/DEVIATIONS.md`) resolves four things the frozen version
+got wrong against the Gateway API v1.2.1 text: a route attaches only to listeners whose allowedRoutes admit its
+namespace and kind; a cross-namespace backendRef or certificateRef without a permitting ReferenceGrant does not
+resolve; a listener wildcard matches more than one label, so the extra host names it serves are written out, and a
+route host that a more specific listener on the same port claims is dropped (listener isolation); and a redirect whose
+target (scheme, port, host) no listener of the same Gateway serves is marked external. The admission
+and grant decisions come from `gwsem`, so the translator and the layered checker share that code.
 """
 from __future__ import annotations
 
 import base64
 
 from dataclasses import dataclass, field
+
+from gwsem.model import Store
+from gwsem.refs import grant_permits
+from gwsem.semantic import admits
 
 from .gwapi import GW_GROUP, hostname_intersection, is_wild, key, ns_of
 
@@ -22,9 +34,12 @@ LITERAL_EVENTS = frozenset({"cert-ref-missing", "backend-missing"})
 DEPENDENT_EVENTS = frozenset({"backend-not-service", "cert-ref-not-secret", "cert-ref-unusable", "cert-ref-absent",
                               "secret-unparseable", "hostname-no-intersection-fallback", "service-app-protocol",
                               "listener-any-host", "redirect-path-unchanged-as-root", "redirect-host-unresolved",
-                              "redirect-port-dropped", "redirect-with-backends"})
+                              "redirect-port-dropped", "redirect-with-backends", "backend-ref-not-permitted",
+                              "cert-ref-not-permitted", "listener-wildcard-multilabel"})
 # Events where the translator itself could not place an object. NSTL never sees the fault; the translator did.
-TRANSLATOR_NOTICED = frozenset({"no-matching-parent", "parent-gateway-missing", "parent-not-gateway"})
+TRANSLATOR_NOTICED = frozenset({"no-matching-parent", "parent-gateway-missing", "parent-not-gateway",
+                                "not-allowed-by-listeners"})
+WELL_KNOWN_PORT = {"http": 80, "https": 443}
 HTTP_APP = {None, "http", "kubernetes.io/h2c", "kubernetes.io/ws"}
 HTTPS_APP = {"https", "kubernetes.io/wss"}
 
@@ -91,8 +106,45 @@ def _host_rank(h: str | None) -> tuple:
     return (0 if is_wild(h) else -len(h), -len(h))
 
 
+def _multilabel(wild: str, host: str) -> bool:
+    """True when `host` sits under the listener wildcard with more than one label in front of its suffix."""
+    if not is_wild(wild):
+        return False
+    label = host[: -len(wild[1:])] if host.endswith(wild[1:]) else ""
+    return "." in label
+
+
+def _specificity(h: str | None) -> tuple:
+    """Listener precedence (gateway_types.go:120-131): exact names, then wildcards with more labels, then none."""
+    if not h:
+        return (0, 0)
+    return (1, h.count(".")) if is_wild(h) else (2, 0)
+
+
+def _covers(listener_host: str, h: str) -> bool:
+    if not is_wild(listener_host):
+        return listener_host == h
+    return h == listener_host or (h.endswith(listener_host[1:]) and len(h) > len(listener_host) - 1)
+
+
+def _claimed_elsewhere(li: dict, h: str, meta: list) -> bool:
+    """Listener isolation (gateway_types.go:174-179): a request host that a more specific listener on the same port
+    and protocol serves is routed by that listener only, so a route host it claims receives no traffic here."""
+    if not h:
+        return False
+    mine = _specificity(li.get("hostname"))
+    for lj, nj in meta:
+        if lj is li or nj is None or lj.get("port") != li.get("port") or lj.get("protocol") != li.get("protocol"):
+            continue
+        hj = lj.get("hostname")
+        if hj and _specificity(hj) > mine and _covers(hj, h):
+            return True
+    return False
+
+
 def translate(docs: list[dict], reference_day: int) -> Translation:
     t = Translation(doc={})
+    store = Store(docs)
     services, secrets, gateways, routes = {}, {}, [], []
     for o in docs:
         kind = o.get("kind")
@@ -176,6 +228,9 @@ def translate(docs: list[dict], reference_day: int) -> Translation:
                     if rk != ("", "Secret"):
                         t.event("cert-ref-not-secret", gk, f"{rk}")
                         cn = placeholder("unresolved-cert")
+                    elif sk[0] != ns_of(g) and not grant_permits(store, "Gateway", ns_of(g), "", "Secret", *sk):
+                        t.event("cert-ref-not-permitted", gk, f"{sk[0]}/{sk[1]}")
+                        cn = placeholder("unresolved-cert")
                     elif sk not in cert_name:
                         code = "cert-ref-unusable" if sk in secrets else "cert-ref-missing"
                         t.event(code, gk, f"{sk[0]}/{sk[1]}")
@@ -187,7 +242,7 @@ def translate(docs: list[dict], reference_day: int) -> Translation:
                 t.event("tls-on-http-ignored", gk, li.get("name"))
             lb["listeners"].append(nl)
             meta.append((li, nl))
-        lb_of_gw[(ns_of(g), (g.get("metadata") or {}).get("name"))] = (lb, meta)
+        lb_of_gw[(ns_of(g), (g.get("metadata") or {}).get("name"))] = (lb, meta, g)
         lbs.append(lb)
 
     # Routes
@@ -206,10 +261,15 @@ def translate(docs: list[dict], reference_day: int) -> Translation:
             if gw is None:
                 t.event("parent-gateway-missing", rk, str(pref.get("name")))
                 continue
-            lb, meta = gw
+            lb, meta, gobj = gw
             cands = [(li, nl) for li, nl in meta
                      if ("sectionName" not in pref or li.get("name") == pref["sectionName"])
                      and ("port" not in pref or li.get("port") == pref["port"])]
+            admitted = [(li, nl) for li, nl in cands if admits(store, gobj, li, r)]
+            if cands and not admitted:
+                t.event("not-allowed-by-listeners", rk, str(pref))
+                continue
+            cands = admitted
             if cands and all(nl is None for _, nl in cands):
                 t.event("parent-listener-out-of-scope", rk, str(pref))
                 continue
@@ -227,6 +287,15 @@ def translate(docs: list[dict], reference_day: int) -> Translation:
             if not attach:
                 t.event("hostname-no-intersection-fallback", rk, str(hosts))
                 attach = [(li, nl, list(hosts)) for li, nl in cands]
+            else:
+                isolated = []
+                for li, nl, eff in attach:
+                    keep = [h for h in eff if not _claimed_elsewhere(li, h, meta)]
+                    if len(keep) < len(eff):
+                        t.event("host-isolated", rk, f"{li.get('name')}: {sorted(set(eff) - set(keep))}")
+                    if keep:
+                        isolated.append((li, nl, keep))
+                attach = isolated
             for li, nl, eff in attach:
                 for ri, rule in enumerate(spec.get("rules") or [{}]):
                     kept_matches = []
@@ -242,7 +311,7 @@ def translate(docs: list[dict], reference_day: int) -> Translation:
                         kept_matches.append((mi, m, p))
                     if not kept_matches:
                         continue
-                    action = _action(t, rk, rule, nl, eff, lb, svc_name, svc_ports, pool_n, placeholder)
+                    action = _action(t, rk, rule, nl, li, meta, lb, svc_name, svc_ports, pool_n, placeholder, store, r)
                     if action is None:
                         continue
                     for mi, m, p in kept_matches:
@@ -263,7 +332,7 @@ def translate(docs: list[dict], reference_day: int) -> Translation:
                             placed.setdefault(id(nl), []).append(
                                 (sk, {"name": name, "priority": 0, "match": match, "action": act}))
 
-    for lb, meta in lb_of_gw.values():
+    for lb, meta, _g in lb_of_gw.values():
         for li, nl in meta:
             if nl is None:
                 continue
@@ -272,7 +341,11 @@ def translate(docs: list[dict], reference_day: int) -> Translation:
                 rt["priority"] = min(10 * (i + 1), SYN_PRIORITY - 1)
                 nl["routes"].append(rt)
             if li.get("hostname") is not None:
-                nl["hostnames"] = [li["hostname"]]
+                extra = sorted({rt["match"]["host"] for rt in nl["routes"] if "host" in rt["match"]
+                                and _multilabel(li["hostname"], rt["match"]["host"])})
+                nl["hostnames"] = [li["hostname"]] + extra
+                if extra:
+                    t.event("listener-wildcard-multilabel", t.prov[lb["name"]], f"{li.get('name')}: {extra}")
             else:
                 hs = sorted({rt["match"]["host"] for rt in nl["routes"] if "host" in rt["match"]})
                 nl["hostnames"] = hs or [ANY_HOST]
@@ -297,7 +370,17 @@ def translate(docs: list[dict], reference_day: int) -> Translation:
     return t
 
 
-def _action(t, rk, rule, nl, eff, lb, svc_name, svc_ports, pool_n, placeholder):
+def _redirect_external(scheme: str, port: int, host: str, meta: list) -> bool:
+    """A redirect stays on its Gateway when a listener there has its scheme and port and serves its host."""
+    for li, nl in meta:
+        if nl is None or nl["protocol"] != scheme or li.get("port") != port:
+            continue
+        if hostname_intersection(li.get("hostname"), host) is not None:
+            return False
+    return True
+
+
+def _action(t, rk, rule, nl, li, meta, lb, svc_name, svc_ports, pool_n, placeholder, store, route):
     filters = rule.get("filters") or []
     redirect = next((f.get("requestRedirect") or {} for f in filters if f.get("type") == "RequestRedirect"), None)
     if redirect is not None:
@@ -313,6 +396,9 @@ def _action(t, rk, rule, nl, eff, lb, svc_name, svc_ports, pool_n, placeholder):
             target_path = None
         if redirect.get("port") is not None:
             t.event("redirect-port-dropped", rk, str(redirect.get("port")))
+        # httproute_types.go:1167-1175: an unset port is the scheme's well-known port, or the listener port.
+        port = redirect.get("port") or (WELL_KNOWN_PORT.get(redirect["scheme"]) if redirect.get("scheme")
+                                        else li.get("port"))
 
         def make(h):
             host = redirect.get("hostname") or (h if h and not is_wild(h) else None)
@@ -323,7 +409,11 @@ def _action(t, rk, rule, nl, eff, lb, svc_name, svc_ports, pool_n, placeholder):
             if path is None:
                 path = "/"
                 t.event("redirect-path-unchanged-as-root", rk)
-            return {"type": "redirect", "redirect_to": {"scheme": scheme, "host": host, "path": _path(path)}}
+            to = {"scheme": scheme, "host": host, "path": _path(path)}
+            if _redirect_external(scheme, port, host, meta):
+                to["external"] = True
+                t.event("redirect-external", rk, f"{scheme}://{host}:{port}")
+            return {"type": "redirect", "redirect_to": to}
         return make
     refs = rule.get("backendRefs") or []
     if not refs:
@@ -335,7 +425,11 @@ def _action(t, rk, rule, nl, eff, lb, svc_name, svc_ports, pool_n, placeholder):
         sk = (b.get("namespace") or rk.split("/")[1], b.get("name"))
         member = {"weight": 1}
         upstream = "http"
-        if (group, kind) == ("", "Service") and sk in svc_name:
+        if (group, kind) == ("", "Service") and sk[0] != ns_of(route) and \
+                not grant_permits(store, route.get("kind"), ns_of(route), "", "Service", sk[0], sk[1]):
+            t.event("backend-ref-not-permitted", rk, f"{sk[0]}/{sk[1]}")
+            member["service"] = placeholder("unresolved-backend")
+        elif (group, kind) == ("", "Service") and sk in svc_name:
             member["service"] = svc_name[sk]
             proto = svc_ports[svc_name[sk]].get(b.get("port"))
             if proto == "https":

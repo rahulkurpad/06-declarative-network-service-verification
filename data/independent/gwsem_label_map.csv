@@ -1,0 +1,5 @@
+reason,rule,path_regex,rationale
+OpenAPI maximum 65535 on listener port,GS001,^\.spec\.listeners\.\d+\.port$,the OpenAPI maximum sits on Listener.port
+OpenAPI pattern on listener hostname,GS001,^\.spec\.listeners\.\d+\.hostname$,the OpenAPI pattern sits on Listener.hostname
+OpenAPI pattern on HTTPRoute hostnames,GS001,^\.spec\.hostnames\.\d+$,the OpenAPI pattern sits on each HTTPRoute hostname
+OpenAPI maximum 1000000 on backendRef weight,GS001,backendRefs\.\d+\.weight$,the OpenAPI maximum sits on backendRef weight

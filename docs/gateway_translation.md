@@ -1,8 +1,11 @@
 # Independent corpus: Gateway API v1.2.1 to NSTL
 
 This note describes the independent evaluation in `data/independent/`, the translator in `src/gwbench/translate.py`
-and the scoring in `scripts/score_independent.py`. The rules below were fixed before the evaluation ran
-(`data/independent/FREEZE.json`); the scoring decisions taken afterwards are in `data/independent/DEVIATIONS.md`.
+and the scoring in `scripts/score_independent.py`. There are two runs. R1, in `results/independent/v1/`, used the
+rules under "Translation rules" below, fixed before it ran (`data/independent/FREEZE.json`); the scoring decisions
+taken after it are in `data/independent/DEVIATIONS.md`. R2, in `results/independent/v2/`, used the revised translator,
+verifier and the layered checker of `docs/gateway_semantics.md`, frozen in `FREEZE_V2.json`; its changes are under
+"Revision 2" at the end of this note.
 
 ## Sources and authorship
 
@@ -67,3 +70,23 @@ The upstream negative cases are the part whose faults and labels were written by
 
 pyang and yanglint were not run: the corpus contains no YANG modules or YANG instance data, and a YANG model of these
 objects would have had to be written for the purpose, which would put the comparison back in one author's hands.
+
+## Revision 2
+
+R1 produced 11 NSTL false alarms on valid upstream objects and left 12 of the 21 upstream faults unflagged. Revision 2
+changes the translator and two verifier rules where the Gateway API v1.2.1 text says R1 was wrong, and adds the
+layered checker of `docs/gateway_semantics.md`. The corpus, labels, operators and the v1 tables did not change.
+
+| R1 cause | Specification text | Revision 2 change |
+| --- | --- | --- |
+| LB007 on listeners that share a port with distinct host names (5 false alarms) | listeners on one port are distinct when they share a protocol and have unique host names (`gateway_types.go`:72-157) | LB007 fires only on a protocol clash or a shared host name |
+| RT007 on redirects to a scheme the Gateway does not serve (4) | a redirect only writes a `Location`; its port is the scheme's well-known port or the listener port (`httproute_types.go`:1164-1188) | the translator resolves (scheme, port, host) against the Gateway's listeners and marks unresolved targets `external`; RT005 and RT007 skip them |
+| RT008 on route hosts with two labels under a listener wildcard (2) | a listener wildcard matches any number of labels (`gateway_types.go`:135, :272) | the listener's NSTL host names include the multi-label hosts it serves; a host a more specific listener on the same port claims is dropped (listener isolation, :174-179) |
+| route attached despite allowedRoutes (2 misses) | `NotAllowedByListeners` (`shared_types.go`:326) | a route is placed only on listeners whose namespaces and kinds admit it (event `not-allowed-by-listeners`, counted as a translator detection) |
+| listener naming a route kind it cannot carry (2 misses) | `InvalidRouteKinds` (`gateway_types.go`:550, :1134) | none in the translator, since NSTL has no route kinds; the layered checker reports it (GT001) |
+| parentRef sectionName or port matching no listener (3 misses) | `NoMatchingParent` (`shared_types.go`:336) | unchanged: the translator already noticed it; the layered checker reports it (GT010) |
+| cross-namespace reference resolved without a ReferenceGrant (5 misses) | `RefNotPermitted` (`shared_types.go`:380, `gateway_types.go`:1140) | the reference stays unresolved (events `backend-ref-not-permitted`, `cert-ref-not-permitted`), so NSTL reports LB002 or TL004; both events are translator-dependent |
+
+`reason_rule_map_v2.csv` differs from `reason_rule_map.csv` in two rows: RouteReasonRefNotPermitted maps to LB002 and
+ListenerReasonRefNotPermitted to TL004. The layered checker is scored by reason (`scripts/score_independent.py`), with
+`gwsem_label_map.csv` for the four OpenAPI labels.

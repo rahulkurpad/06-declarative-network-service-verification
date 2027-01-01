@@ -1,0 +1,79 @@
+{
+ "admitted_objects": {
+  "admission": {
+   "flagged": 0,
+   "n": 70
+  },
+  "gw_admission": {
+   "flagged": 0,
+   "n": 70
+  },
+  "gw_schema": {
+   "flagged": 0,
+   "n": 70
+  },
+  "gw_schema_or_admission": {
+   "flagged": 0,
+   "n": 70
+  },
+  "nstl_schema": {
+   "flagged": 0,
+   "n": 56
+  }
+ },
+ "counts": {
+  "admitted_labels": 70,
+  "files": 86,
+  "objects": 100,
+  "rejected_labels": 30
+ },
+ "evaluated_utc": "2026-12-30T05:51:49Z",
+ "examples_unscored": {
+  "egctl_error_groups": 0,
+  "groups": 28,
+  "gw_refs_by_rule": {
+   "GR001": 5,
+   "GR003": 32,
+   "GR012": 12
+  },
+  "gw_semantic_by_rule": {
+   "GT010": 8
+  },
+  "nstl_by_rule": {
+   "LB002": 8,
+   "TL004": 9
+  }
+ },
+ "gw_vs_apiserver": {
+  "disagree": 0,
+  "examples": [],
+  "objects": 100
+ },
+ "rejected_files": {
+  "admission": {
+   "flagged": 30,
+   "n": 30
+  },
+  "egctl": {
+   "flagged": 30,
+   "n": 30
+  },
+  "gw_admission": {
+   "flagged": 16,
+   "n": 30
+  },
+  "gw_schema": {
+   "flagged": 17,
+   "n": 30
+  },
+  "gw_schema_or_admission": {
+   "flagged": 30,
+   "n": 30
+  },
+  "nstl_schema": {
+   "flagged": 2,
+   "n": 26
+  }
+ },
+ "runtime_s": 27.9
+}

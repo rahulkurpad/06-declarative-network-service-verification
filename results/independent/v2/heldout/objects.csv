@@ -1,0 +1,101 @@
+file,object,kind,admitted,admission_message,gw_schema,gw_admission,nstl_schema,gw_cpu_s
+examples/standard/basic-grpc.yaml,GatewayClass/example,GatewayClass,1,,,,,0.337388
+examples/standard/basic-grpc.yaml,Gateway/default/my-gateway,Gateway,1,,,,0,0.000694
+examples/standard/basic-grpc.yaml,GRPCRoute/default/grpc-app-1,GRPCRoute,1,,,,,0.000862
+examples/standard/basic-http.yaml,GatewayClass/example,GatewayClass,1,,,,,0.000095
+examples/standard/basic-http.yaml,Gateway/default/my-gateway,Gateway,1,,,,0,0.000140
+examples/standard/basic-http.yaml,HTTPRoute/default/http-app-1,HTTPRoute,1,,,,0,0.001094
+examples/standard/cross-namespace-routing/gateway.yaml,Gateway/infra-ns/shared-gateway,Gateway,1,,,,0,0.000230
+examples/standard/cross-namespace-routing/site-route.yaml,HTTPRoute/site-ns/home,HTTPRoute,1,,,,0,0.000223
+examples/standard/cross-namespace-routing/site-route.yaml,HTTPRoute/site-ns/login,HTTPRoute,1,,,,0,0.000274
+examples/standard/cross-namespace-routing/store-route.yaml,HTTPRoute/store-ns/store,HTTPRoute,1,,,,0,0.000213
+examples/standard/default-match-http.yaml,GatewayClass/default-match-example,GatewayClass,1,,,,,0.000063
+examples/standard/default-match-http.yaml,Gateway/default/default-match-gw,Gateway,1,,,,0,0.000138
+examples/standard/default-match-http.yaml,HTTPRoute/default/default-match-route,HTTPRoute,1,,,,0,0.000351
+examples/standard/gateway-addresses.yaml,Gateway/default/gateway-addresses,Gateway,1,,,,0,0.000811
+examples/standard/grpc-filter.yaml,GRPCRoute/default/grpc-filter-1,GRPCRoute,1,,,,,0.000203
+examples/standard/grpc-routing/bar-grpcroute.yaml,GRPCRoute/default/bar-route,GRPCRoute,1,,,,,0.000264
+examples/standard/grpc-routing/foo-grpcroute.yaml,GRPCRoute/default/foo-route,GRPCRoute,1,,,,,0.000201
+examples/standard/grpc-routing/gateway.yaml,Gateway/default/example-gateway,Gateway,1,,,,0,0.000181
+examples/standard/grpc-routing/gateway.yaml,GRPCRoute/default/example-route,GRPCRoute,1,,,,,0.000159
+examples/standard/grpc-routing/reflection-grpcroute.yaml,GRPCRoute/default/foo-route,GRPCRoute,1,,,,,0.000283
+examples/standard/http-filter.yaml,HTTPRoute/default/http-filter-1,HTTPRoute,1,,,,0,0.000255
+examples/standard/http-redirect-path.yaml,HTTPRoute/gateway-api-example-ns1/http-filter-1,HTTPRoute,1,,,,0,0.000257
+examples/standard/http-redirect-rewrite/gateway-redirect-http-https.yaml,Gateway/default/redirect-gateway,Gateway,1,,,,0,0.000254
+examples/standard/http-redirect-rewrite/httproute-redirect-full.yaml,HTTPRoute/default/http-filter-redirect,HTTPRoute,1,,,,0,0.000202
+examples/standard/http-redirect-rewrite/httproute-redirect-http.yaml,HTTPRoute/default/http-filter-redirect,HTTPRoute,1,,,,0,0.000228
+examples/standard/http-redirect-rewrite/httproute-redirect-https.yaml,HTTPRoute/default/https-route,HTTPRoute,1,,,,0,0.000223
+examples/standard/http-redirect-rewrite/httproute-redirect-prefix.yaml,HTTPRoute/default/http-filter-redirect,HTTPRoute,1,,,,0,0.000204
+examples/standard/http-redirect-rewrite/httproute-rewrite-full-path.yaml,HTTPRoute/default/http-filter-rewrite,HTTPRoute,1,,,,0,0.000255
+examples/standard/http-redirect-rewrite/httproute-rewrite-prefix-path.yaml,HTTPRoute/default/http-filter-rewrite,HTTPRoute,1,,,,0,0.000308
+examples/standard/http-redirect-rewrite/httproute-rewrite.yaml,HTTPRoute/default/http-filter-rewrite,HTTPRoute,1,,,,0,0.000315
+examples/standard/http-redirect.yaml,GatewayClass/filter-lb,GatewayClass,1,,,,,0.000100
+examples/standard/http-redirect.yaml,Gateway/gateway-api-example-ns1/my-filter-gateway,Gateway,1,,,,0,0.000250
+examples/standard/http-redirect.yaml,HTTPRoute/gateway-api-example-ns1/http-filter-1,HTTPRoute,1,,,,0,0.000244
+examples/standard/http-redirect.yaml,HTTPRoute/gateway-api-example-ns1/http-filter-2,HTTPRoute,1,,,,0,0.000229
+examples/standard/http-request-header-add.yaml,HTTPRoute/default/header-http-echo,HTTPRoute,1,,,,0,0.000290
+examples/standard/http-request-header-remove.yaml,HTTPRoute/default/header-http-echo,HTTPRoute,1,,,,0,0.000263
+examples/standard/http-request-header-set.yaml,HTTPRoute/default/header-http-echo,HTTPRoute,1,,,,0,0.000277
+examples/standard/http-request-mirroring/httproute-mirroring.yaml,HTTPRoute/default/http-filter-mirror,HTTPRoute,1,,,,0,0.000305
+examples/standard/http-rewrite.yaml,HTTPRoute/gateway-api-example-ns1/http-filter-1,HTTPRoute,1,,,,0,0.000251
+examples/standard/http-route-attachment/gateway-namespaces.yaml,Gateway/gateway-api-example-ns1/prod-gateway,Gateway,1,,,,0,0.000194
+examples/standard/http-route-attachment/gateway-strict.yaml,Gateway/gateway-api-example-ns1/foo-gateway,Gateway,1,,,,0,0.000181
+examples/standard/http-route-attachment/httproute.yaml,HTTPRoute/gateway-api-example-ns2/my-route,HTTPRoute,1,,,,0,0.000211
+examples/standard/http-routing/bar-httproute.yaml,HTTPRoute/default/bar-route,HTTPRoute,1,,,,0,0.000351
+examples/standard/http-routing/foo-httproute.yaml,HTTPRoute/default/foo-route,HTTPRoute,1,,,,0,0.000212
+examples/standard/http-routing/gateway.yaml,Gateway/default/example-gateway,Gateway,1,,,,0,0.000137
+examples/standard/http-routing/gateway.yaml,HTTPRoute/default/example-route,HTTPRoute,1,,,,0,0.000228
+examples/standard/httproute.yaml,HTTPRoute/default/my-app,HTTPRoute,1,,,,0,0.000360
+examples/standard/multicluster/httproute-gamma.yaml,HTTPRoute/default/store,HTTPRoute,1,,,,0,0.000899
+examples/standard/multicluster/httproute-hybrid.yaml,HTTPRoute/default/store,HTTPRoute,1,,,,0,0.000244
+examples/standard/multicluster/httproute-location.yaml,HTTPRoute/default/store,HTTPRoute,1,,,,0,0.000403
+examples/standard/multicluster/httproute-method.yaml,HTTPRoute/default/api,HTTPRoute,1,,,,0,0.000385
+examples/standard/multicluster/httproute-referencegrant.yaml,HTTPRoute/foo/foo,HTTPRoute,1,,,,0,0.000161
+examples/standard/multicluster/httproute-referencegrant.yaml,ReferenceGrant/bar/bar,ReferenceGrant,1,,,,,0.000175
+examples/standard/multicluster/httproute-simple.yaml,HTTPRoute/default/store,HTTPRoute,1,,,,0,0.000196
+examples/standard/reference-grant.yaml,ReferenceGrant/default/allow-prod-traffic,ReferenceGrant,1,,,,,0.000106
+examples/standard/simple-gateway/gateway.yaml,Gateway/default/prod-web,Gateway,1,,,,0,0.000139
+examples/standard/simple-gateway/httproute.yaml,HTTPRoute/default/foo,HTTPRoute,1,,,,0,0.000197
+examples/standard/simple-http-https/bar-route.yaml,HTTPRoute/default/bar,HTTPRoute,1,,,,0,0.000215
+examples/standard/simple-http-https/foo-route.yaml,HTTPRoute/default/foo,HTTPRoute,1,,,,0,0.000316
+examples/standard/simple-http-https/gateway.yaml,Gateway/default/example-gateway,Gateway,1,,,,0,0.000358
+examples/standard/simple-http-https/tls-redirect-route.yaml,HTTPRoute/default/tls-redirect,HTTPRoute,1,,,,0,0.000251
+examples/standard/tls-basic.yaml,Gateway/default/tls-basic,Gateway,1,,,,0,0.000294
+examples/standard/tls-cert-cross-namespace.yaml,Gateway/gateway-api-example-ns1/cross-namespace-tls-gateway,Gateway,1,,,,0,0.000193
+examples/standard/tls-cert-cross-namespace.yaml,ReferenceGrant/gateway-api-example-ns2/allow-ns1-gateways-to-ref-secrets,ReferenceGrant,1,,,,,0.000105
+examples/standard/traffic-splitting/grpc-traffic-split-2.yaml,GRPCRoute/default/foo-route,GRPCRoute,1,,,,,0.000165
+examples/standard/traffic-splitting/simple-split.yaml,HTTPRoute/default/simple-split,HTTPRoute,1,,,,0,0.000209
+examples/standard/traffic-splitting/traffic-split-1.yaml,HTTPRoute/default/foo-route,HTTPRoute,1,,,,0,0.000310
+examples/standard/traffic-splitting/traffic-split-2.yaml,HTTPRoute/default/foo-route,HTTPRoute,1,,,,0,0.000215
+examples/standard/traffic-splitting/traffic-split-3.yaml,HTTPRoute/default/foo-route,HTTPRoute,1,,,,0,0.000208
+examples/standard/wildcard-tls-gateway.yaml,Gateway/default/wildcard-tls-gateway,Gateway,1,,,,0,0.000298
+hack/invalid-examples/standard/gateway/duplicate-listeners.yaml,Gateway/default/duplicate-listeners,Gateway,0,"The Gateway ""duplicate-listeners"" is invalid: * spec.listeners[1]: Duplicate value: map[string]interface {}{""name"":""same""} * spec.listeners: Invalid value: ""array"": Listener name must be unique within the Gateway",GS002,Listener name must be unique within the Gateway,0,0.000207
+hack/invalid-examples/standard/gateway/hostname-tcp.yaml,Gateway/default/hostname-tcp,Gateway,0,"The Gateway ""hostname-tcp"" is invalid: spec.listeners: Invalid value: ""array"": hostname must not be specified for protocols ['TCP', 'UDP']",,"hostname must not be specified for protocols ['TCP', 'UDP']",0,0.000145
+hack/invalid-examples/standard/gateway/hostname-udp.yaml,Gateway/default/hostname-udp,Gateway,0,"The Gateway ""hostname-udp"" is invalid: spec.listeners: Invalid value: ""array"": hostname must not be specified for protocols ['TCP', 'UDP']",,"hostname must not be specified for protocols ['TCP', 'UDP']",0,0.000139
+hack/invalid-examples/standard/gateway/invalid-addresses.yaml,Gateway/default/invalid-addresses,Gateway,0,"The Gateway ""invalid-addresses"" is invalid: * <nil>: Invalid value: """": ""spec.addresses[0]"" must validate one and only one schema (oneOf). Found none valid * <nil>: Invalid value: """": ""spec.addresses[0].value"" must validate at least one schema (anyOf) * spec.addresses[0].value: Invalid value: ""1200:",,Hostname value must only contain valid characters (matching ^(\*\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$),0,0.000658
+hack/invalid-examples/standard/gateway/invalid-listener-name.yaml,Gateway/default/invalid-listener-name,Gateway,0,"The Gateway ""invalid-listener-name"" is invalid: spec.listeners[0].name: Invalid value: ""bad>"": spec.listeners[0].name in body should match '^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$'",GS001,,1,0.000152
+hack/invalid-examples/standard/gateway/invalid-listener-port.yaml,Gateway/default/invalid-listener-port,Gateway,0,"The Gateway ""invalid-listener-port"" is invalid: spec.listeners[0].port: Invalid value: 123456789: spec.listeners[0].port in body should be less than or equal to 65535",GS001,,1,0.000143
+hack/invalid-examples/standard/gateway/invalid-tls-mode.yaml,Gateway/default/duplicate-listeners,Gateway,0,"The Gateway ""duplicate-listeners"" is invalid: spec.listeners: Invalid value: ""array"": tls mode must be Terminate for protocol HTTPS",,tls mode must be Terminate for protocol HTTPS,0,0.000144
+hack/invalid-examples/standard/gateway/tlsconfig-tcp.yaml,Gateway/default/tlsconfig-tcp,Gateway,0,"The Gateway ""tlsconfig-tcp"" is invalid: spec.listeners: Invalid value: ""array"": tls must not be specified for protocols ['HTTP', 'TCP', 'UDP']",,"tls must not be specified for protocols ['HTTP', 'TCP', 'UDP']",0,0.000181
+hack/invalid-examples/standard/gatewayclass/invalid-controller.yaml,GatewayClass/invalid-controller,GatewayClass,0,"The GatewayClass ""invalid-controller"" is invalid: spec.controllerName: Invalid value: ""example"": spec.controllerName in body should match '^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\/[A-Za-z0-9\/\-._~%!$&'()*+,;=:]+$'",GS001,,,0.000069
+hack/invalid-examples/standard/httproute/duplicate-header-match.yaml,HTTPRoute/default/duplicate-header-match,HTTPRoute,0,"The HTTPRoute ""duplicate-header-match"" is invalid: spec.rules[0].matches[0].headers[1]: Duplicate value: map[string]interface {}{""name"":""foo""}",GS002,,0,0.000175
+hack/invalid-examples/standard/httproute/duplicate-query-match.yaml,HTTPRoute/default/duplicate-query-match,HTTPRoute,0,"The HTTPRoute ""duplicate-query-match"" is invalid: spec.rules[0].matches[0].queryParams[1]: Duplicate value: map[string]interface {}{""name"":""foo""}",GS002,,0,0.000168
+hack/invalid-examples/standard/httproute/httproute-portless-backend.yaml,HTTPRoute/default/portless-backend,HTTPRoute,0,"The HTTPRoute ""portless-backend"" is invalid: spec.rules[0].backendRefs[0]: Invalid value: ""object"": Must have port for Service reference",,Must have port for Service reference,0,0.000198
+hack/invalid-examples/standard/httproute/httproute-portless-service.yaml,HTTPRoute/default/portless-service,HTTPRoute,0,"The HTTPRoute ""portless-service"" is invalid: spec.rules[0].backendRefs[0]: Invalid value: ""object"": Must have port for Service reference",,Must have port for Service reference,0,0.000191
+hack/invalid-examples/standard/httproute/invalid-backend-group.yaml,HTTPRoute/default/invalid-backend-group,HTTPRoute,0,"The HTTPRoute ""invalid-backend-group"" is invalid: spec.rules[0].backendRefs[0].group: Invalid value: ""*"": spec.rules[0].backendRefs[0].group in body should match '^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$'",GS001,,0,0.000170
+hack/invalid-examples/standard/httproute/invalid-backend-kind.yaml,HTTPRoute/default/invalid-backend-kind,HTTPRoute,0,"The HTTPRoute ""invalid-backend-kind"" is invalid: spec.rules[0].backendRefs[0].kind: Invalid value: ""*"": spec.rules[0].backendRefs[0].kind in body should match '^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$'",GS001,,0,0.000166
+hack/invalid-examples/standard/httproute/invalid-backend-port.yaml,HTTPRoute/default/invalid-backend-port,HTTPRoute,0,"The HTTPRoute ""invalid-backend-port"" is invalid: spec.rules[0].backendRefs[0].port: Invalid value: 800080: spec.rules[0].backendRefs[0].port in body should be less than or equal to 65535",GS001,,0,0.000164
+hack/invalid-examples/standard/httproute/invalid-filter-duplicate-header.yaml,HTTPRoute/default/invalid-filter-duplicate-header,HTTPRoute,0,"The HTTPRoute ""invalid-filter-duplicate-header"" is invalid: spec.rules[0].filters[0].requestHeaderModifier.remove[1]: Duplicate value: ""foo""",GS002,,0,0.000176
+hack/invalid-examples/standard/httproute/invalid-filter-duplicate.yaml,HTTPRoute/default/invalid-filter-duplicate,HTTPRoute,0,"The HTTPRoute ""invalid-filter-duplicate"" is invalid: spec.rules[0].filters: Invalid value: ""array"": RequestHeaderModifier filter cannot be repeated",,RequestHeaderModifier filter cannot be repeated,0,0.000241
+hack/invalid-examples/standard/httproute/invalid-filter-empty.yaml,HTTPRoute/default/invalid-filter-empty,HTTPRoute,0,"The HTTPRoute ""invalid-filter-empty"" is invalid: spec.rules[0].filters[0]: Invalid value: ""object"": filter.requestHeaderModifier must be specified for RequestHeaderModifier filter.type",,filter.requestHeaderModifier must be specified for RequestHeaderModifier filter.type,0,0.000145
+hack/invalid-examples/standard/httproute/invalid-filter-wrong-field.yaml,HTTPRoute/default/invalid-filter-wrong-field,HTTPRoute,0,"The HTTPRoute ""invalid-filter-wrong-field"" is invalid: * spec.rules[0].filters[0]: Invalid value: ""object"": filter.requestHeaderModifier must be specified for RequestHeaderModifier filter.type * spec.rules[0].filters[0]: Invalid value: ""object"": filter.requestRedirect must be nil if the filter.type ",,filter.requestHeaderModifier must be specified for RequestHeaderModifier filter.type|filter.requestRedirect must be nil if the filter.type is not RequestRedirect,0,0.000166
+hack/invalid-examples/standard/httproute/invalid-header-name.yaml,HTTPRoute/default/invalid-header-name,HTTPRoute,0,"The HTTPRoute ""invalid-header-name"" is invalid: spec.rules[0].matches[0].headers[0].name: Invalid value: ""magic/"": spec.rules[0].matches[0].headers[0].name in body should match '^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$'",GS001,,0,0.000154
+hack/invalid-examples/standard/httproute/invalid-hostname.yaml,HTTPRoute/default/invalid-hostname,HTTPRoute,0,"The HTTPRoute ""invalid-hostname"" is invalid: * spec.hostnames[0]: Invalid value: ""http://a<"": spec.hostnames[0] in body should match '^(\*\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$' * spec.rules[0].backendRefs[0]: Invalid value: ""object"": Must have port for Service referenc",GS001,Must have port for Service reference,0,0.000229
+hack/invalid-examples/standard/httproute/invalid-httredirect-hostname.yaml,HTTPRoute/default/invalid-backend-port,HTTPRoute,0,"The HTTPRoute ""invalid-backend-port"" is invalid: * spec.rules[0].filters[0].requestRedirect.hostname: Invalid value: ""*.gateway.networking.k8s.io"": spec.rules[0].filters[0].requestRedirect.hostname in body should match '^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$' * spec.rules[",GS001,RequestRedirect filter must not be used together with backendRefs,0,0.000303
+hack/invalid-examples/standard/httproute/invalid-method.yaml,HTTPRoute/default/invalid-method,HTTPRoute,0,"The HTTPRoute ""invalid-method"" is invalid: * spec.rules[0].matches[0].method: Unsupported value: ""NOTREAL"": supported values: ""GET"", ""HEAD"", ""POST"", ""PUT"", ""DELETE"", ""CONNECT"", ""OPTIONS"", ""TRACE"", ""PATCH"" * <nil>: Invalid value: ""null"": some validation rules were not checked because the object was i",GS001,,0,0.000154
+hack/invalid-examples/standard/httproute/invalid-path-alphanum-specialchars-mix.yaml,HTTPRoute/default/invalid-path-alphanum-specialchars-mix,HTTPRoute,0,"The HTTPRoute ""invalid-path-alphanum-specialchars-mix"" is invalid: spec.rules[0].matches[0].path: Invalid value: ""object"": must only contain valid characters (matching ^(?:[-A-Za-z0-9/._~!$&'()*+,;=:@]|[%][0-9a-fA-F]{2})+$) for types ['Exact', 'PathPrefix']",,"must only contain valid characters (matching ^(?:[-A-Za-z0-9/._~!$&'()*+,;=:@]|[%][0-9a-fA-F]{2})+$) for types ['Exact', 'PathPrefix']",0,0.000509
+hack/invalid-examples/standard/httproute/invalid-path-specialchars.yaml,HTTPRoute/default/invalid-path-specialchars,HTTPRoute,0,"The HTTPRoute ""invalid-path-specialchars"" is invalid: spec.rules[0].matches[0].path: Invalid value: ""object"": must only contain valid characters (matching ^(?:[-A-Za-z0-9/._~!$&'()*+,;=:@]|[%][0-9a-fA-F]{2})+$) for types ['Exact', 'PathPrefix']",,"must only contain valid characters (matching ^(?:[-A-Za-z0-9/._~!$&'()*+,;=:@]|[%][0-9a-fA-F]{2})+$) for types ['Exact', 'PathPrefix']",0,0.000289
+hack/invalid-examples/standard/httproute/invalid-request-redirect-with-backendref.yaml,HTTPRoute/default/http-filter-rewrite,HTTPRoute,0,"The HTTPRoute ""http-filter-rewrite"" is invalid: spec.rules[0]: Invalid value: ""object"": RequestRedirect filter must not be used together with backendRefs",,RequestRedirect filter must not be used together with backendRefs,0,0.000278
+hack/invalid-examples/standard/referencegrant/missing-from.yaml,ReferenceGrant/default/missing-from,ReferenceGrant,0,"The ReferenceGrant ""missing-from"" is invalid: spec.from: Required value",GS001,,,0.000095
+hack/invalid-examples/standard/referencegrant/missing-ns.yaml,ReferenceGrant/default/missing-ns,ReferenceGrant,0,"The ReferenceGrant ""missing-ns"" is invalid: spec.from[0].namespace: Required value",GS001,,,0.000113
+hack/invalid-examples/standard/referencegrant/missing-to.yaml,ReferenceGrant/default/missing-to,ReferenceGrant,0,"The ReferenceGrant ""missing-to"" is invalid: spec.to: Required value",GS001,,,0.000081

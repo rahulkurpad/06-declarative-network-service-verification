@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
 """Score the independent-corpus raw results against the frozen labels and write the summary.
 
-Reads data/independent/{cases,labels,reason_rule_map}.csv and results/independent/raw/*.csv, writes
-results/independent/scores.csv (one row per label and checker) and results/independent/summary.json.
+  score_independent.py            revision 2: results/independent/v2/, reason_rule_map_v2.csv, gwsem checkers
+  score_independent.py --run v1   the frozen first evaluation: results/independent/v1/, reason_rule_map.csv
+
+Reads data/independent/{cases,labels,reason_rule_map*}.csv and results/independent/<run>/raw/*.csv, writes
+results/independent/<run>/scores.csv (one row per label and checker) and results/independent/<run>/summary.json.
+
+The layered checker (`gwsem`, revision 2 only) is scored by reason: a finding matches a label when it reports the
+label's upstream reason or CRD message, when the label accepts any reason of one condition and the finding reports a
+reason of that condition, or, for the four OpenAPI labels, when the schema finding sits on the field that
+data/independent/gwsem_label_map.csv names.
 
 On a mutant, a checker counts only what is new relative to the clean parent case: rules (NSTL), condition flags
 (egctl) or a rejection (admission) that the same object did not already get in the parent. On upstream cases the
@@ -23,12 +31,16 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import sys
+
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 IND = ROOT / "data" / "independent"
-RAW = ROOT / "results" / "independent" / "raw"
-OUTD = ROOT / "results" / "independent"
+RUN = "v1" if "--run" in sys.argv and sys.argv[sys.argv.index("--run") + 1] == "v1" else "v2"
+OUTD = ROOT / "results" / "independent" / RUN
+RAW = OUTD / "raw"
+RMAP = IND / ("reason_rule_map.csv" if RUN == "v1" else "reason_rule_map_v2.csv")
 EXT = {"LB007", "LB008", "RT008"}
 EG_UNRELIABLE = {"InvalidCertificateRef", "RefNotPermitted"}
 EG_NA_REASONS = {"ListenerReasonInvalidCertificateRef", "ListenerReasonRefNotPermitted", "RouteReasonRefNotPermitted",
@@ -37,6 +49,10 @@ EG_NA_REASONS = {"ListenerReasonInvalidCertificateRef", "ListenerReasonRefNotPer
 EVENT_RULES = {"listener-any-host": {"RT008", "TL002"}}
 CHECKERS = ["nstl38", "nstl35", "nstl_schema", "nstl_semantic", "translator", "admission", "admission_or_nstl38",
             "egctl"]
+GW_CHECKERS = ["gw_schema", "gw_admission", "gw_refs", "gw_semantic", "gwsem", "gwsem_or_nstl38"]
+if RUN == "v2":
+    CHECKERS = CHECKERS + GW_CHECKERS
+GW_LAYER = {"GS": "gw_schema", "GA": "gw_admission", "GR": "gw_refs", "GT": "gw_semantic"}
 B = 2000
 
 
@@ -47,7 +63,7 @@ def rows(p: Path) -> list[dict]:
 def load():
     cases = {c["case_id"]: c for c in rows(IND / "cases.csv")}
     labels = rows(IND / "labels.csv")
-    rmap = {r["reason"]: set(filter(None, r["nstl_rules"].split("|"))) for r in rows(IND / "reason_rule_map.csv")}
+    rmap = {r["reason"]: set(filter(None, r["nstl_rules"].split("|"))) for r in rows(RMAP)}
     nstl = defaultdict(dict)
     for r in rows(RAW / "nstl_findings.csv"):
         nstl[r["case_id"]][r["object"]] = {"rules": set(filter(None, r["rules38"].split("|"))),
@@ -65,7 +81,32 @@ def load():
         else:
             flags = {f for f in r["flags"].split("|") if f and f.rsplit(":", 1)[-1] not in EG_UNRELIABLE}
             eg[r["case_id"]][r["object"]] = flags
-    return cases, labels, rmap, nstl, adm, eg, eg_err
+    gw = defaultdict(dict)
+    if RUN == "v2":
+        for r in rows(RAW / "gwsem_findings.csv"):
+            gw[r["case_id"]][r["object"]] = set(json.loads(r["findings"]))
+    return cases, labels, rmap, nstl, adm, eg, eg_err, gw
+
+
+def gw_label_map() -> dict:
+    return {r["reason"]: (r["rule"], re.compile(r["path_regex"])) for r in rows(IND / "gwsem_label_map.csv")}
+
+
+def gw_matches(tokens: set, reason: str, lmap: dict) -> bool:
+    import sys as _s
+    _s.path.insert(0, str(ROOT / "src"))
+    from gwsem.model import CONDITION
+    for t in tokens:
+        rule, what, path = t.split("~", 2)
+        if what == reason:
+            return True
+        if reason == "RouteResolvedRefsFalse(any reason)" and CONDITION.get(what) == "RouteResolvedRefs":
+            return True
+        if reason == "ListenerResolvedRefsFalse(any reason)" and CONDITION.get(what) == "ListenerResolvedRefs":
+            return True
+        if reason in lmap and lmap[reason][0] == rule and lmap[reason][1].search(path):
+            return True
+    return False
 
 
 def eg_error_object(msg: str) -> tuple[str, str] | None:
@@ -81,8 +122,9 @@ def present_objects() -> dict[str, set]:
     return {c["case_id"]: {key(o) for o in c["docs"]} for c in build()[0]}
 
 
-def score(cases, labels, rmap, nstl, adm, eg, eg_err, present) -> list[dict]:
+def score(cases, labels, rmap, nstl, adm, eg, eg_err, present, gw=None) -> list[dict]:
     out = []
+    lmap = gw_label_map() if RUN == "v2" else {}
     for lb in labels:
         if lb["object"] not in present[lb["case_id"]]:
             continue
@@ -143,6 +185,24 @@ def score(cases, labels, rmap, nstl, adm, eg, eg_err, present) -> list[dict]:
                 detail = "|".join(sorted(newf))
         out.append({**row_base, "checker": "egctl", "evaluable": evaluable, "flagged": flagged, "matched": matched,
                     "detail": detail, "translator_dependent": 0})
+        if RUN != "v2":
+            continue
+        gcur = gw[c["case_id"]].get(obj, set())
+        gpar = gw[parent].get(obj, set()) if parent else set()
+        gnew = gcur - gpar
+        inv = lb["expected"] == "invalid"
+        for prefix, ch in GW_LAYER.items():
+            v = {t for t in gnew if t.startswith(prefix)}
+            out.append({**row_base, "checker": ch, "evaluable": 1, "flagged": int(bool(v)),
+                        "matched": int(inv and gw_matches(v, lb["reason"], lmap)),
+                        "detail": "|".join(sorted({t.split("~")[0] for t in v})), "translator_dependent": 0})
+        gm = inv and gw_matches(gnew, lb["reason"], lmap)
+        out.append({**row_base, "checker": "gwsem", "evaluable": 1, "flagged": int(bool(gnew)), "matched": int(gm),
+                    "detail": "|".join(sorted({t.split("~")[0] for t in gnew})), "translator_dependent": 0})
+        out.append({**row_base, "checker": "gwsem_or_nstl38", "evaluable": 1, "flagged": int(bool(gnew) or bool(new)),
+                    "matched": int(gm or bool(new & want)),
+                    "detail": "|".join(sorted({t.split("~")[0] for t in gnew} | new)),
+                    "translator_dependent": int(bool(new) and not gnew and bool(cur["dep"]))})
     return out
 
 
@@ -260,10 +320,58 @@ def summarize(sc, cases, nstl, rmap) -> dict:
     return S
 
 
+def gw_extras(sc, gw, adm) -> dict:
+    """Rule coverage of the layered checker, its agreement with the API server, and processing time."""
+    import sys as _s
+    _s.path.insert(0, str(ROOT / "src"))
+    from gwsem.model import RULES as GW_RULES
+    fired, hits = Counter(), Counter()
+    for objs in gw.values():
+        for toks in objs.values():
+            for rule in {t.split("~")[0] for t in toks}:
+                fired[rule] += 1
+    for r in sc:
+        if r["checker"] == "gwsem" and r["expected"] == "invalid" and r["matched"]:
+            for rule in r["detail"].split("|"):
+                hits[rule] += 1
+    conf = Counter()
+    disagree = []
+    for cid, objs in adm.items():
+        for o, a in objs.items():
+            toks = gw[cid].get(o, set())
+            g = any(t[:2] in ("GS", "GA") for t in toks)
+            k = (not a["admitted"], g)
+            conf[k] += 1
+            if k[0] != k[1] and len(disagree) < 25:
+                disagree.append({"case_id": cid, "object": o, "apiserver_rejected": k[0], "gwsem_rejected": g,
+                                 "apiserver_message": a["message"][:200],
+                                 "gwsem": sorted(t for t in toks if t[:2] in ("GS", "GA"))[:3]})
+    tm = rows(RAW / "timing.csv")
+    cols = ["translate_s", "nstl_verify_s", "gw_schema_s", "gw_admission_s", "gw_refs_s", "gw_semantic_s",
+            "egctl_wall_s"]
+    timing = {}
+    for c in cols:
+        xs = np.array([float(r[c]) for r in tm])
+        timing[c] = {"median_ms": round(1000 * float(np.median(xs)), 3), "p95_ms": round(1000 * float(np.percentile(
+            xs, 95)), 3), "total_s": round(float(xs.sum()), 2)}
+    gw_total = np.array([sum(float(r[c]) for c in cols[2:6]) for r in tm])
+    timing["gwsem_all_layers"] = {"median_ms": round(1000 * float(np.median(gw_total)), 3),
+                                  "p95_ms": round(1000 * float(np.percentile(gw_total, 95)), 3),
+                                  "total_s": round(float(gw_total.sum()), 2)}
+    timing["objects_per_case_median"] = float(np.median([int(r["objects"]) for r in tm]))
+    return {"gw_rule_coverage": {"fired_anywhere": dict(sorted(fired.items())),
+                                 "fired_on_matched_faults": dict(sorted(hits.items())),
+                                 "never_fired": sorted(set(GW_RULES) - set(fired)), "n_rules": len(GW_RULES)},
+            "gw_vs_apiserver": {"both_reject": conf[(True, True)], "both_admit": conf[(False, False)],
+                                "apiserver_only": conf[(True, False)], "gwsem_only": conf[(False, True)],
+                                "disagreements": disagree},
+            "timing": timing}
+
+
 def main() -> int:
-    cases, labels, rmap, nstl, adm, eg, eg_err = load()
+    cases, labels, rmap, nstl, adm, eg, eg_err, gw = load()
     present = present_objects()
-    sc = score(cases, labels, rmap, nstl, adm, eg, eg_err, present)
+    sc = score(cases, labels, rmap, nstl, adm, eg, eg_err, present, gw)
     fields = ["case_id", "source", "op", "base_case", "object", "expected", "reason", "layer", "checker", "evaluable",
               "flagged", "matched", "translator_dependent", "dependent_relevant", "detail"]
     with open(OUTD / "scores.csv", "w", newline="") as fh:
@@ -274,6 +382,15 @@ def main() -> int:
     S["egctl_error_cases"] = len(eg_err)
     S["labels_dropped_absent_object"] = sum(1 for lb in labels if lb["object"] not in present[lb["case_id"]])
     S["environment"] = json.loads((OUTD / "environment.json").read_text())
+    S["run"] = RUN
+    if RUN == "v2":
+        S.update(gw_extras(sc, gw, adm))
+        fa = Counter()
+        for r in sc:
+            if r["checker"] in ("gwsem", "gwsem_or_nstl38") and r["expected"] == "valid" and r["flagged"]:
+                fa[(r["checker"], r["object"], r["detail"])] += 1
+        S["gw_false_alarm_objects"] = [{"checker": c, "object": o, "rules": d, "labels": n}
+                                       for (c, o, d), n in fa.most_common()]
     (OUTD / "summary.json").write_text(json.dumps(S, indent=1, sort_keys=True, default=list) + "\n")
     for ch in CHECKERS:
         m = S["mutant_overall"][ch]

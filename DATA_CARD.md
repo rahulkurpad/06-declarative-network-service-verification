@@ -18,6 +18,7 @@ License: CC BY 4.0 (`LICENSE-DATA`). Code is Apache-2.0 and paper text CC BY 4.0
 | `results/raw/detections.csv` | 28500 | One row per document and checker (the verifier, the 35-rule verifier and four baselines) |
 | `results/raw/scaling.csv` | see file | Median-of-five timings for 10 to 1600 services, three seeds, six checkers plus template expand and verify |
 | `results/raw/environment.json` | 1 | Library versions and experiment parameters |
+| `results/raw/rerun_check_r2.json` | 1 | Row digests showing that a rerun with the revision-2 verifier reproduced detections, mutants and pairs exactly |
 | `results/raw/independent_disagreements.csv` | 0 | Documents where an independent oracle disagreed with a rule (header only when none) |
 | `data/operator_taxonomy.csv` | 37 | Fault kind and literature anchors per fault and gap operator |
 | `results/summary/*` | | Statistics derived from the raw files by `scripts/make_stats.py`, and `independent_validation.json` from `scripts/independent_validation.py` |
@@ -58,10 +59,12 @@ same document, so the statistics count distinct documents (hash in `mutants.csv`
 | `rule_mask.csv` | 7 | Rules not counted on this corpus, with the reason |
 | `FREEZE.json` | 1 | Freeze time and SHA-256 of every file that decides what is evaluated and how |
 | `DEVIATIONS.md` | | Scoring decisions taken after the first evaluation |
-| `results/independent/raw/nstl_findings.csv` | see file | NSTL rules per case and source object, with translator events |
-| `results/independent/raw/admission.csv` | see file | Dry-run admission per case and object, with the rejection layer (OpenAPI or CEL) and message |
-| `results/independent/raw/egctl_status.csv` | see file | egctl condition flags per case and object, or the error that rejected the input |
-| `results/independent/scores.csv` | 8 per kept label | Per label and checker: evaluable, flagged, matched, translator dependence |
+| `reason_rule_map_v2.csv`, `gwsem_label_map.csv` | 24, 4 | R2 map (two rows differ), and the fields that make an OpenAPI finding of the layered checker match an OpenAPI label |
+| `FREEZE_V2.json` | 1 | Freeze time and SHA-256 of every file R2 revised or added, written before R2 and before any run on the held-out set |
+| `heldout/gateway-api-v1.2.1/` | 91 files | Verbatim `examples/standard/`, `hack/invalid-examples/standard/` and `hack/test-crds-validation.sh` of v1.2.1 (Apache-2.0), digests in `HELDOUT_SHA256SUMS` |
+| `heldout/labels.csv` | 100 | 70 example objects that must be admitted and 30 invalid-example files that must be rejected, from the upstream script |
+| `results/independent/v1/` | | R1, the frozen run: `raw/nstl_findings.csv`, `raw/admission.csv`, `raw/egctl_status.csv`, `raw/case_summary.csv`, `scores.csv` (8 rows per kept label), `summary.json`, `environment.json` |
+| `results/independent/v2/` | | R2: the same files, plus `raw/gwsem_findings.csv` (layered-checker findings per case and object, as rule~reason~path), `raw/timing.csv` (per-case CPU time per component), `scores.csv` with 14 rows per kept label, `heldout/` and `scaling.csv` |
 
 Sources: 53 conformance cases (the base manifests alone plus 52 tests; 5 tests excluded), 788 spec-derived fault mutants and 135 benign
 mutants of the 36 positive cases, deduplicated by document hash (15 removed). Mutant documents are not stored; they are

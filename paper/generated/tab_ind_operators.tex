@@ -1,30 +1,30 @@
 \begin{tabular}{@{}llrlrrrrrr@{}}
 \toprule
-Operator & Layer & $n$ & NSTL rules for the reason & Schema & Cross-res. & NSTL 38 & Transl. & Admission & egctl \\
+Operator & Layer & $n$ & NSTL rules (R2 map) & NSTL R1 & NSTL R2 & Layered & Layered rule & Admission & egctl \\
 \midrule
-\code{BACKEND-PORT-MISSING} & admission & 52 & SCH001 & 81 & 0 & 81 & 0 & 100 & 100 \\
-\code{BACKEND-WEIGHT-OUT-OF-RANGE} & admission & 52 & SCH001 & 83 & 0 & 83 & 0 & 100 & 100 \\
-\code{LISTENER-COMBINATION-DUPLICATE} & admission & 41 & LB007 & 0 & 73 & 73 & 0 & 100 & 100 \\
-\code{LISTENER-HOSTNAME-INVALID} & admission & 10 & SCH001 & 100 & 20 & 100 & 0 & 100 & 100 \\
-\code{LISTENER-NAME-DUPLICATE} & admission & 41 & none & 0 & 0 & 0 & 0 & 100 & 100 \\
-\code{LISTENER-PORT-OUT-OF-RANGE} & admission & 41 & SCH001 & 100 & 0 & 100 & 0 & 100 & 100 \\
-\code{PATH-NOT-ABSOLUTE} & admission & 40 & SCH001 & 88 & 0 & 88 & 0 & 100 & 100 \\
-\code{REDIRECT-WITH-BACKENDS} & admission & 51 & none & 0 & 20 & 20 & 0 & 100 & 100 \\
-\code{ROUTE-HOSTNAME-INVALID} & admission & 6 & SCH001 & 83 & 0 & 83 & 0 & 100 & 100 \\
-\code{TLS-ON-HTTP-LISTENER} & admission & 39 & none & 0 & 0 & 0 & 0 & 100 & 100 \\
-\code{BACKEND-INVALID-KIND} & status & 52 & LB002 & 0 & 79 & 79 & 0 & 0 & 100 \\
-\code{BACKEND-NOT-FOUND} & status & 52 & LB002, LB003, RT003 & 0 & 83 & 83 & 0 & 0 & 98 \\
-\code{BACKEND-REF-NOT-PERMITTED} & status & 52 & none & 0 & 0 & 0 & 0 & 0 & n/e \\
-\code{BACKEND-UNSUPPORTED-PROTOCOL} & status & 41 & TL005 & 0 & 83 & 83 & 0 & 0 & 0 \\
-\code{CERT-REF-MISSING} & status & 4 & TL004 & 0 & 100 & 100 & 0 & 0 & n/e \\
-\code{CERT-REF-WRONG-KIND} & status & 4 & TL004 & 0 & 100 & 100 & 0 & 0 & n/e \\
-\code{HOSTNAME-NO-INTERSECTION} & status & 9 & RT008 & 0 & 89 & 89 & 0 & 0 & 89 \\
-\code{HTTPS-WITHOUT-TLS} & status & 4 & TL004 & 0 & 100 & 100 & 0 & 0 & 0 \\
-\code{LISTENER-INVALID-ROUTE-KIND} & status & 41 & none & 0 & 0 & 0 & 0 & 0 & 90 \\
-\code{LISTENER-PROTOCOL-CONFLICT} & status & 39 & LB007 & 0 & 95 & 95 & 0 & 0 & 100 \\
-\code{PARENT-PORT-NO-MATCH} & status & 41 & none & 0 & 0 & 0 & 100 & 2 & 100 \\
-\code{PARENT-SECTION-NO-MATCH} & status & 41 & none & 0 & 0 & 0 & 100 & 0 & 100 \\
-\code{ROUTE-KIND-NOT-ALLOWED} & status & 34 & none & 0 & 0 & 0 & 0 & 0 & 94 \\
-\code{ROUTE-NAMESPACE-NOT-ALLOWED} & status & 1 & none & 0 & 0 & 0 & 0 & 0 & 0 \\
+\code{BACKEND-PORT-MISSING} & admission & 52 & SCH001 & 81 & 81 & 100 & GA001 & 100 & 100 \\
+\code{BACKEND-WEIGHT-OUT-OF-RANGE} & admission & 52 & SCH001 & 83 & 83 & 100 & GS001 & 100 & 100 \\
+\code{LISTENER-COMBINATION-DUPLICATE} & admission & 41 & LB007 & 73 & 100 & 100 & GA001 & 100 & 100 \\
+\code{LISTENER-HOSTNAME-INVALID} & admission & 10 & SCH001 & 100 & 100 & 100 & GS001 & 100 & 100 \\
+\code{LISTENER-NAME-DUPLICATE} & admission & 41 & none & 0 & 0 & 100 & GA001, GS002 & 100 & 100 \\
+\code{LISTENER-PORT-OUT-OF-RANGE} & admission & 41 & SCH001 & 100 & 100 & 100 & GS001 & 100 & 100 \\
+\code{PATH-NOT-ABSOLUTE} & admission & 40 & SCH001 & 88 & 88 & 100 & GA001 & 100 & 100 \\
+\code{REDIRECT-WITH-BACKENDS} & admission & 51 & none & 20 & 2 & 100 & GA001 & 100 & 100 \\
+\code{ROUTE-HOSTNAME-INVALID} & admission & 6 & SCH001 & 83 & 83 & 100 & GS001 & 100 & 100 \\
+\code{TLS-ON-HTTP-LISTENER} & admission & 39 & none & 0 & 0 & 100 & GA001 & 100 & 100 \\
+\code{BACKEND-INVALID-KIND} & status & 52 & LB002 & 79 & 79 & 100 & GR001 & 0 & 100 \\
+\code{BACKEND-NOT-FOUND} & status & 52 & LB002, LB003, RT003 & 83 & 83 & 100 & GR003 & 0 & 98 \\
+\code{BACKEND-REF-NOT-PERMITTED} & status & 52 & LB002 & 0 & 79 & 100 & GR002 & 0 & n/e \\
+\code{BACKEND-UNSUPPORTED-PROTOCOL} & status & 41 & TL005 & 83 & 83 & 100 & GR004 & 0 & 0 \\
+\code{CERT-REF-MISSING} & status & 4 & TL004 & 100 & 100 & 100 & GR012 & 0 & n/e \\
+\code{CERT-REF-WRONG-KIND} & status & 4 & TL004 & 100 & 100 & 100 & GR010 & 0 & n/e \\
+\code{HOSTNAME-NO-INTERSECTION} & status & 9 & RT008 & 89 & 100 & 100 & GT012 & 0 & 89 \\
+\code{HTTPS-WITHOUT-TLS} & status & 4 & TL004 & 100 & 100 & 100 & GT004 & 0 & 0 \\
+\code{LISTENER-INVALID-ROUTE-KIND} & status & 41 & none & 0 & 0 & 100 & GT001 & 0 & 90 \\
+\code{LISTENER-PROTOCOL-CONFLICT} & status & 39 & LB007 & 95 & 100 & 100 & GT002 & 0 & 100 \\
+\code{PARENT-PORT-NO-MATCH} & status & 41 & none & 0 & 0 & 100 & GT010 & 2 & 100 \\
+\code{PARENT-SECTION-NO-MATCH} & status & 41 & none & 0 & 0 & 100 & GT010 & 0 & 100 \\
+\code{ROUTE-KIND-NOT-ALLOWED} & status & 34 & none & 0 & 0 & 100 & GT011 & 0 & 94 \\
+\code{ROUTE-NAMESPACE-NOT-ALLOWED} & status & 1 & none & 0 & 0 & 100 & GT011 & 0 & 0 \\
 \bottomrule
 \end{tabular}

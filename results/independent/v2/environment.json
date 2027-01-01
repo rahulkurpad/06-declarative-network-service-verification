@@ -1,0 +1,28 @@
+{
+ "admission_objects": 760,
+ "cel_messages": 59,
+ "cpu_count": 10,
+ "cryptography": "51.0.1",
+ "egctl": "v1.2.1",
+ "etcd": "etcd Version: 3.5.15",
+ "evaluated_utc": "2026-12-30T05:50:07Z",
+ "extension_rules": [
+  "LB007",
+  "LB008",
+  "RT008"
+ ],
+ "freeze_utc": "2026-12-24T20:14:52Z",
+ "freeze_v2_utc": "2026-12-30T05:36:19Z",
+ "gateway_api": "v1.2.1",
+ "jsonschema": "4.26.0",
+ "kube_apiserver": "Kubernetes v1.31.0",
+ "kube_server": "v1.31.0",
+ "kubectl": "v1.31.0",
+ "load_average_1m": 416.0,
+ "platform": "macOS-26.7.5-arm64-arm-64bit-Mach-O",
+ "python": "3.13.13",
+ "pyyaml": "6.0.5",
+ "revision": 2,
+ "runtime_s": 692.2,
+ "timing_note": "per-case times in timing.csv are process CPU time, except egctl (wall clock)"
+}

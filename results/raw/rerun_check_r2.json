@@ -1,0 +1,23 @@
+{
+ "compared": {
+  "detections.csv": {
+   "ignored_columns": [
+    "runtime_us"
+   ],
+   "rows": 28500,
+   "sha256_of_rows": "96662fd717c6ab4328737d33bd42bbb4f7290c16af0d1aab78c3c116f419b0ad"
+  },
+  "mutants.csv": {
+   "ignored_columns": [],
+   "rows": 4750,
+   "sha256_of_rows": "41623369e99d8c67856a535268c72edaa9126771bd02c777d9bfae930cbb101f"
+  },
+  "pairs.csv": {
+   "ignored_columns": [],
+   "rows": 600,
+   "sha256_of_rows": "c5a9eec69e9ee9190cb030bfa17bfc8930d77bfff16b3adf6a2ebd6b907a71e9"
+  }
+ },
+ "run_utc": "2026-12-30T06:49Z",
+ "what": "synthetic benchmark rerun with the revision-2 verifier (LB007 distinctness, external redirects)"
+}

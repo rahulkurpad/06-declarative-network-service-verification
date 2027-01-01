@@ -21,6 +21,17 @@ validation rules. It was frozen before evaluation (`data/independent/FREEZE.json
 `docs/gateway_translation.md` for the rules and `data/independent/DEVIATIONS.md` for the scoring decisions taken
 after the first run.
 
+That frozen run (R1, `results/independent/v1/`) found 11 verifier false alarms and 12 missed upstream faults. A revised
+run (R2, `results/independent/v2/`, frozen in `data/independent/FREEZE_V2.json`) uses a translator and two verifier
+rules aligned with the Gateway API v1.2.1 text (listener distinctness, multi-label wildcards with listener isolation,
+redirect targets, namespace-aware attachment, ReferenceGrants) and adds `src/gwsem`, a layered checker for a subset of
+Gateway API with separate schema, admission (CEL), reference and cross-resource layers (`docs/gateway_semantics.md`).
+In R2 the verifier raises no false alarm on the 246 valid objects and flags 14 of the 21 upstream faults; the layered
+checker flags all 21 and every mutant, but it was written with the corpus in view, so that is a consistency check, not
+a recall estimate. Its schema and admission layers agree with the API server on all object checks of the corpus and on
+the 100 objects of a held-out set of upstream examples (`data/independent/heldout/`, labelled by the upstream
+`hack/test-crds-validation.sh`). Nothing here is a claim of Gateway API compliance.
+
 ## Layout
 
 | Path | Content |
@@ -38,9 +49,10 @@ after the first run.
 | `data/operator_taxonomy.csv` | fault kind and literature anchors for every fault and gap operator |
 | `src/nstl/oracle.py`, `scripts/independent_validation.py` | independent oracles and the comparison script |
 | `src/gwbench/` | Gateway API loading, spec-derived mutation operators, translator to NSTL, corpus builder |
-| `data/independent/` | vendored upstream files with digests, `cases.csv`, `labels.csv`, `conformance_labels.csv`, `reason_rule_map.csv`, `rule_mask.csv`, `FREEZE.json`, `DEVIATIONS.md` |
-| `results/independent/` | `raw/` (NSTL findings, admission results, egctl status), `scores.csv`, `summary.json`, `environment.json` |
-| `scripts/*independent*`, `scripts/fetch_gateway_api.py`, `scripts/kube_admission.py` | building, freezing, running and scoring the independent evaluation |
+| `src/gwsem/` | layered Gateway API checker: `schema`, `cel` (admission), `refs`, `semantic`, rule table in `model.py` |
+| `data/independent/` | vendored upstream files with digests, `cases.csv`, `labels.csv`, `conformance_labels.csv`, `reason_rule_map.csv` and `reason_rule_map_v2.csv`, `gwsem_label_map.csv`, `rule_mask.csv`, `FREEZE.json`, `FREEZE_V2.json`, `DEVIATIONS.md`, `heldout/` (held-out upstream examples and their labels) |
+| `results/independent/v1/`, `results/independent/v2/` | R1 and R2: `raw/` (NSTL findings, layered-checker findings in R2, admission results, egctl status, per-case timing in R2), `scores.csv`, `summary.json`, `environment.json`; R2 also `heldout/` and `scaling.csv` |
+| `scripts/*independent*`, `scripts/run_heldout.py`, `scripts/build_heldout.py`, `scripts/gw_scaling.py`, `scripts/fetch_gateway_api.py`, `scripts/kube_admission.py` | building, freezing, running and scoring the independent evaluation |
 | `submission/` | cover letter, title page, venue notes, disclosures, checklist, human-only gaps, manuscript PDF and source archive |
 
 ## Reproduce
@@ -81,7 +93,7 @@ print(errors(verify(doc)))      # [] for the clean example
 | Source code (`src/`, `scripts/`, `tests/`, `reproduce.sh`) | Apache-2.0 | `LICENSE` |
 | Data (`results/`, `data/`, `DATA_CARD.md`) | CC BY 4.0 | `LICENSE-DATA` |
 | Manuscript text and figures (`paper/`, documentation) | CC BY 4.0 | `LICENSE-TEXT` |
-| Vendored Gateway API v1.2.1 files (`data/independent/upstream/`) | Apache-2.0, Kubernetes SIGs | `data/independent/upstream/gateway-api-v1.2.1/LICENSE` |
+| Vendored Gateway API v1.2.1 files (`data/independent/upstream/`, `data/independent/heldout/`) | Apache-2.0, Kubernetes SIGs | `data/independent/upstream/gateway-api-v1.2.1/LICENSE`, `data/independent/heldout/gateway-api-v1.2.1/LICENSE` |
 
 The licenses apply to the files in this repository. If a journal publishes the manuscript, its copyright terms apply to
 the published version only, and the CC BY 4.0 grant for these files stays in place.
